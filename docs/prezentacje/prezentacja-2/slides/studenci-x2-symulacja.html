@@ -1,0 +1,21 @@
+<section id="studenci-x2-symulacja" data-transition="fade" style="background:#FBFBF8;color:#1C2430;font-family:'Public Sans', Arial, sans-serif;padding:112px 128px 150px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:64px;font-weight:600;line-height:1.1">Symulacja 2×: mniejszy procent, więcej zaoszczędzonych godzin</h2>
+<div style="display:flex;gap:48px;flex:1;align-items:center">
+<img src="/_blob/students_x2_simulation" alt="Symulacja tygodnia dla 1× i 2× studentów i linii 5 i 10 stacji: oszczędność 12,5 %, 16,6 %, 10,1 %, 13,7 %; metrem 29 %, 38 %, 26 %, 33 % przejść" style="width:940px;height:440px;object-fit:contain;background:#FCFCFB;border:1px solid #D9DCD6;border-radius:16px">
+<div style="flex:1">
+<table style="font-size:28px;color:#1C2430;white-space:nowrap">
+<tr><th style="width:28%;text-align:left"></th><th style="width:22%;text-align:right">oszcz.</th><th style="width:28%;text-align:right">godz./tydz.</th><th style="width:22%;text-align:right">metrem</th></tr>
+<tr><td>1×, k = 5</td><td style="text-align:right">12,5 %</td><td style="text-align:right">5 162</td><td style="text-align:right">29,0 %</td></tr>
+<tr><td>1×, k = 10</td><td style="text-align:right">16,6 %</td><td style="text-align:right">6 825</td><td style="text-align:right">37,6 %</td></tr>
+<tr><td>2×, k = 5</td><td style="text-align:right">10,1 %</td><td style="text-align:right"><b>8 040</b></td><td style="text-align:right">26,0 %</td></tr>
+<tr><td>2×, k = 10</td><td style="text-align:right">13,7 %</td><td style="text-align:right"><b>10 895</b></td><td style="text-align:right">32,6 %</td></tr>
+</table>
+</div>
+</div>
+<div style="display:flex;gap:48px">
+<p style="flex:1;font-size:30px;line-height:1.4">Mieszkańcy akademików oszczędzają ok. <b>24 %</b> czasu, dojeżdżający <b>6–7 %</b>.</p>
+<p style="flex:1;font-size:30px;line-height:1.4">Przy 2× akademiki to 18 % czasu przejść zamiast 35 %: <b>zmienia się struktura popytu, nie linia</b>.</p>
+</div>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:22px;color:#6B7280">Najlepsza linia każdego k na swoim popycie (05_simulate.py --showcase); 286 tys. / 568 tys. przejść; bez pojemności pociągów, więc to górne granice.</p>
+<aside>Ta sama symulacja tygodnia co wcześniej, z prawdziwym rozkładem, tylko na podwojonym popycie; przy okazji dla porównania linia 10-stacyjna przy obecnej liczbie studentów: 16,6 procent, 6 825 studento-godzin tygodniowo, 38 procent przejść metrem. Przy dwa razy większej liczbie studentów procent spada: 10,1 zamiast 12,5 przy 5 stacjach, 13,7 zamiast 16,6 przy 10. Ale w godzinach metro oszczędza więcej: 8 040 zamiast 5 162 studento-godzin tygodniowo przy 5 stacjach. Powód spadku procentu: metro najbardziej pomaga mieszkańcom akademików, którzy chodzą między akademikiem a budynkami, około 24 procent ich czasu; dojeżdżający z miasta oszczędzają tylko 6 do 7 procent, bo większość ich drogi to dojazd do przystanku. Akademików nie przybyło, więc przy 2× ich udział w czasie przejść spada z 35 do 18 procent. Uwaga: nie modelujemy pojemności pociągów, więc przy 2× to górna granica. Jeśli padnie pytanie o tłok pieszych: mrówki poziomu 1 na podwojonym popycie (10 830 przejść w szczycie zamiast 5 381) skracają średnie przejście z 1 471 s (wszyscy najkrótszą) do 422 s, ale nawet w równowadze 40 do 42 odcinków zostaje ponad przepustowością (przy 1× żaden); szczegóły w dokumentacji, wykres walk_aco_students_x2.png. Demo: #ws=simulation&amp;replay=sim-students_x2-k5-mmas-k5-s45&amp;day=1&amp;tab=stats.</aside>
+</section>

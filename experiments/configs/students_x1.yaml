@@ -1,0 +1,19 @@
+# The 1× reference of students_x2.yaml at k = 10 (for k = 5 and 7 it is the line of
+# topology.yaml): the same runs on the USOS demand (22,660 students). MMAS + local search,
+# 10 seeds, 60,000 distinct lines.
+#
+#   uv run scripts/run_experiments.py --config experiments/configs/students_x1.yaml
+#   uv run scripts/plot_extra.py students_x2
+
+name: students_x1
+description: reference of students_x2 at k = 10 (22,660 students)
+mode: variants
+seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]
+save_trace: false
+
+defaults:
+  optimize: { algorithm: mmas, local_search: true, max_evaluations: 60000 }
+  aco: { n_ants: 20, n_iterations: 5000 }
+
+variants:
+  - { name: k10, metro.n_stations: 10 }

@@ -7,7 +7,8 @@
 #   uv run scripts/06_export_web.py --aco
 #
 # `simulate`: lines (run ids in experiments/results/) that get their own week simulation
-# next to best_line.json: 05_simulate.py --showcase, then 06_export_web.py --showcase.
+# next to best_line.json: 05_simulate.py --showcase, then 06_export_web.py --showcase. An
+# entry {run, processed, label} simulates on the demand of another processed dir.
 
 name: showcase
 description: optimisation replays without local search (viewer), lines to simulate
@@ -31,3 +32,6 @@ simulate:
   - exact_full_brute-k3-brute_force-k3-s42        # k = 3, the exact optimum
   - topology-k7-topologyloop-mmas-k7-s42          # k = 7, a loop
   - compare_algorithms_hard-mmas-ls-mmas-k10-s42  # k = 10
+  # 2× students (students_x2.yaml): the best runs, on the doubled demand
+  - { run: students_x2-k5-mmas-k5-s45, processed: data/processed/students_x2, label: "2× students" }
+  - { run: students_x2-k10-mmas-k10-s42, processed: data/processed/students_x2, label: "2× students" }

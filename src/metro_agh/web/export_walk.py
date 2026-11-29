@@ -111,7 +111,8 @@ def export_walk_run(cfg: dict, run_dir: Path, out_dir: Path, changed: list[str])
     replay = Replay(
         id=rid,
         kind="walk",
-        title=f"Walk ACO (level 1), peak with congestion: −{saving:.1f} %",
+        title=(f"{run['label']} · " if run.get("label") else "")
+        + f"Walk ACO (level 1), peak with congestion: −{saving:.1f} %",
         description=f"{_window(params)}, {run['n_legs']} walking legs",
         created_at=run["provenance"]["generated_at"],
         run_id=run["run_id"],

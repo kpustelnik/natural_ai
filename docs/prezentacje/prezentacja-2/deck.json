@@ -23,6 +23,8 @@
     "wrazliwosc",
     "symulacja",
     "cel-vs-symulacja",
+    "studenci-x2",
+    "studenci-x2-symulacja",
     "literatura",
     "wnioski",
     "koniec"
@@ -45,8 +47,12 @@
       "start": "stacje"
     },
     "s5": {
-      "description": "Symulacja tygodnia, literatura, wnioski",
+      "description": "Symulacja tygodnia i dwa razy więcej studentów",
       "start": "symulacja"
+    },
+    "s6": {
+      "description": "Literatura i wnioski",
+      "start": "literatura"
     }
   },
   "faces": {

@@ -1,0 +1,9 @@
+# config.yaml keys for the doubled population (students_x2.yaml): 2 × 22,660 students of
+# the USOS cohorts (population.n_students: auto), every cohort scaled by 2. The dorms keep
+# their 7,000 beds, so dorm_share (auto) halves: the extra students arrive at the stops.
+#
+#   uv run scripts/03_build_demand.py --config experiments/configs/students_x2_demand.yaml \
+#       --out data/processed/students_x2
+
+population:
+  n_students: 45320

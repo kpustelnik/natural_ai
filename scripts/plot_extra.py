@@ -5,6 +5,7 @@
     uv run scripts/plot_extra.py topology       # line vs loop, k = 5 and 7
     uv run scripts/plot_extra.py sensitivity    # dwell, headway, speed; stability of the stations
     uv run scripts/plot_extra.py tunnel         # tunnel length of the best line for each k
+    uv run scripts/plot_extra.py students_x2    # 1× vs 2× students: ACO + simulated week
     uv run scripts/plot_extra.py all
 
 Writes docs/figures/<name>.png and .csv in the style of ``plot_experiments.py``
@@ -228,8 +229,126 @@ def tunnel() -> None:
     _write(t, "tunnel")
 
 
+# --- twice the students ------------------------------------------------------------------------
+
+# (students, k) -> where its runs are and the prefix of its run ids (05_simulate.py --showcase)
+X2_RUNS = {("1×", 5): ("topology", "topology-k5-topologyline-"),
+           ("1×", 7): ("topology", "topology-k7-topologyline-"),
+           ("1×", 10): ("students_x1", "students_x1-k10-"),
+           ("2×", 5): ("students_x2", "students_x2-k5-"),
+           ("2×", 7): ("students_x2", "students_x2-k7-"),
+           ("2×", 10): ("students_x2", "students_x2-k10-")}  # fmt: skip
+# the simulated weeks of their best lines (under data/processed; None = simulation/ of
+# best_line.json, the same line as the 1× k = 5 runs; the 1× k = 10 line is that of
+# compare_algorithms_hard, which showcase.yaml already simulates)
+X2_SIMS = {("1×", 5): None,
+           ("1×", 10): "showcase/compare_algorithms_hard-mmas-ls-mmas-k10-s42",
+           ("2×", 5): "showcase/students_x2-k5-mmas-k5-s45",
+           ("2×", 10): "showcase/students_x2-k10-mmas-k10-s42"}  # fmt: skip
+
+
+def _x2_runs() -> pd.DataFrame:
+    parts = []
+    for (students, _k), (exp, prefix) in X2_RUNS.items():
+        r = runs_of(exp)
+        parts.append(r[r["run_id"].str.startswith(prefix)].assign(students=students))
+    return pd.concat(parts, ignore_index=True)
+
+
+def _x2_simulations() -> pd.DataFrame:
+    """scenario_metrics of the simulated weeks in ``X2_SIMS``, each on the demand it was
+    simulated on (source.json of 05_simulate.py --showcase)."""
+    from metro_agh.schemas.tables import LEGS, SIM_LEGS
+    from metro_agh.simulation.metrics import scenario_metrics
+
+    processed = path(load_config(), "processed")
+    rows = []
+    for (students, k), sim in X2_SIMS.items():
+        root = processed / sim if sim else processed
+        line_file = (
+            root / "best_line.json" if sim else path(load_config(), "results") / ("best_line.json")
+        )
+        if not (root / "simulation").exists():
+            continue
+        src = root / "source.json"
+        demand = processed
+        if src.exists():  # simulated on another demand (students_x2)
+            demand = ROOT / json.loads(src.read_text("utf-8"))["processed"]
+        legs = LEGS.read(demand / LEGS.path)
+        m = {sc: scenario_metrics(SIM_LEGS.read(root / SIM_LEGS.path.format(scenario=sc)), legs)
+             for sc in ("no_metro", "metro")}  # fmt: skip
+        n = legs["student_id"].nunique()
+        saved = m["no_metro"]["total_travel_s"] - m["metro"]["total_travel_s"]
+        line = json.loads(line_file.read_text("utf-8"))["stations"]
+        rows.append({"students": students, "k": k, "n_students": n, "n_legs": len(legs),
+                     "mean_leg_no_metro_s": m["no_metro"]["mean_leg_s"],
+                     "mean_leg_metro_s": m["metro"]["mean_leg_s"],
+                     "saving_pct": 100 * saved / m["no_metro"]["total_travel_s"],
+                     "saved_student_hours_week": saved / 3600,
+                     "saved_min_per_student": saved / 60 / n,
+                     "metro_pct": 100 * m["metro"]["metro_share"],
+                     "transit_pct_no_metro": 100 * m["no_metro"]["transit_share"],
+                     "transit_pct_metro": 100 * m["metro"]["transit_share"],
+                     "late_pct_no_metro": 100 * m["no_metro"]["late_share"],
+                     "late_pct_metro": 100 * m["metro"]["late_share"],
+                     "simulation": sim or "simulation (best_line.json)",
+                     "line": "|".join(line)})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def students_x2() -> None:
+    """1× (22,660) vs 2× (45,320) students: the objective's saving per seed for k = 5, 7, 10
+    (students_x2.yaml against topology.yaml / students_x1.yaml), then the week simulated
+    with the best lines."""
+    r = _x2_runs()
+    ks = sorted(r["k"].unique())
+    fig, axs = fg.axes(len(ks), width=3.6 * len(ks), sharey=False)
+    for ax, k in zip(axs, ks, strict=True):
+        d = r[r["k"] == k]
+        fg.dots(ax, [(s, d.loc[d.students == s, "saving"].to_numpy()) for s in ("1×", "2×")])
+        fg.finish(ax, f"k = {k}", ylabel=fg.SAVING if ax is axs[0] else None)
+    fg.save(fig, FIG / "students_x2.png", "1× = 22,660 students, 2× = 45,320 (same dorms); "
+            "MMAS + local search, 10 seeds; 5,000 lines (k = 10: 60,000)")  # fmt: skip
+    t = tests(r, "students", "1×", group="k")
+    best = r.loc[r.groupby(["k", "students"])["best_s"].idxmin()].set_index(["k", "students"])
+    t["best_line"] = [best.loc[(row.k, row.students), "stations"] for row in t.itertuples()]
+    t["baseline_h_week"] = [best.loc[(row.k, row.students), "baseline_s"] / 3600
+                            for row in t.itertuples()]  # fmt: skip
+    one = {k: set(best.loc[(k, "1×"), "stations"].split("|")) for k in ks}
+    t["jaccard_with_1x"] = [len(set(row.best_line.split("|")) & one[row.k])
+                            / len(set(row.best_line.split("|")) | one[row.k])
+                            for row in t.itertuples()]  # fmt: skip
+    _write(t.round(3), "students_x2")
+
+    s = _x2_simulations()
+    if s.empty:
+        print("no showcase simulations of these runs: 05_simulate.py --showcase", file=sys.stderr)
+        return
+    s = s.round(2)
+    fig, (ax, ax2) = fg.axes(2, width=9.6, sharey=False)
+    labels = [f"{row.students}\nk = {row.k}" for row in s.itertuples()]
+    x = np.arange(len(s))
+    for j, (col, name) in enumerate((("mean_leg_no_metro_s", "no metro"),
+                                     ("mean_leg_metro_s", "metro"))):  # fmt: skip
+        ax.bar(x + (j - 0.5) * 0.38, s[col] / 60, 0.36, color=fg.SERIES[j], label=name)
+    ax.set_xticks(x, labels)
+    ax.legend(fontsize=8, frameon=False, loc="upper center", ncols=2)
+    ax.margins(y=0.15)
+    fg.finish(ax, "Mean leg in the simulated week", None, "minutes")
+    ax2.bar(x, s["saving_pct"], 0.6, color=fg.SERIES[0])
+    for xi, row in zip(x, s.itertuples(), strict=True):
+        fg.label(ax2, xi, row.saving_pct, f"{row.saving_pct:.1f}%\n{row.metro_pct:.0f}% metro",
+                 dy=4)  # fmt: skip
+    ax2.set_xticks(x, labels)
+    ax2.margins(y=0.25)
+    fg.finish(ax2, "Student time saved by the metro", None, "saving (% of travel time)")
+    fg.save(fig, FIG / "students_x2_simulation.png", "the best line of each k, simulated on "
+            "its demand (05_simulate.py --showcase); label: saving, metro share")  # fmt: skip
+    _write(s, "students_x2_simulation")
+
+
 COMMANDS = {"exact_full": exact_full, "heuristic": heuristic, "topology": topology,
-            "sensitivity": sensitivity, "tunnel": tunnel}  # fmt: skip
+            "sensitivity": sensitivity, "tunnel": tunnel, "students_x2": students_x2}  # fmt: skip
 
 
 def main() -> int:

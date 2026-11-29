@@ -7,7 +7,7 @@ repos:
     hooks:
       - id: check-added-large-files
         args: ["--maxkb=1000"]
-        exclude: ^docs/sprawozdanie/.*\.docx$
+        exclude: ^(docs/sprawozdanie/.*\.docx|data/processed/students_x2/demand/(legs\.parquet|migrations\.csv))$
       - id: detect-private-key
       - id: check-merge-conflict
       - id: check-yaml

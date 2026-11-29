@@ -1,0 +1,58 @@
+{
+  "provenance": {
+    "schema_version": 1,
+    "generated_at": "2026-11-22T20:58:01+01:00",
+    "generator": "run_experiments.py",
+    "config_hash": "725fd47a8c6120c9",
+    "git_commit": "2a551a1"
+  },
+  "run_id": "students_x2-k7-mmas-k7-s42",
+  "experiment": "students_x2",
+  "algorithm": "mmas",
+  "instance": "D:/mateusz/studia/7_semestr/natural_ai/data/processed/students_x2/instance/instance.npz",
+  "instance_hash": "a5fe0423b841c029",
+  "seed": 42,
+  "params": {
+    "n_ants": 20,
+    "n_iterations": 1000,
+    "alpha": 1.0,
+    "beta": 1.0,
+    "rho": 0.1,
+    "tau_min_ratio": 0.01,
+    "local_search": true,
+    "heuristic": "demand_distance",
+    "k": 7,
+    "topology": "line",
+    "n_candidates": 55,
+    "overrides": {
+      "metro.n_stations": 7
+    },
+    "tag": "k7"
+  },
+  "eval_budget": 5000,
+  "evaluations": 5000,
+  "wall_time_s": 6.11,
+  "best": {
+    "provenance": {
+      "schema_version": 1,
+      "generated_at": "2026-11-22T20:58:01+01:00",
+      "generator": "run_experiments.py",
+      "config_hash": "725fd47a8c6120c9",
+      "git_commit": "2a551a1"
+    },
+    "run_id": "students_x2-k7-mmas-k7-s42",
+    "topology": "line",
+    "stations": [
+      "D-14",
+      "H-D8",
+      "B-4",
+      "A-0",
+      "C-4",
+      "D-10",
+      "U-9"
+    ],
+    "objective_s": 265933212.1,
+    "baseline_s": 297496672.0,
+    "lower_bound_s": 188701979.7
+  }
+}

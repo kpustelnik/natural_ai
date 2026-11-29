@@ -448,11 +448,13 @@ def stats(
     )
 
 
-def _sim_title(line: BestLine, st: Stats, synthetic: bool = False) -> str:
-    """ "Week, k = 5 line: −12.5 % (H-D8 – C-4 – …)": the saving the simulation measured."""
+def _sim_title(line: BestLine, st: Stats, synthetic: bool = False, label: str | None = None) -> str:
+    """ "Week, k = 5 line: −12.5 % (H-D8 – C-4 – …)": the saving the simulation measured;
+    ``label`` (another demand, e.g. "2× students") goes first."""
     base = st.scenarios.get("no_metro")
     saving = f": −{100 * st.saving_s / max(1.0, base.total_travel_s):.1f} %" if base else ""
     title = f"Week, k = {len(line.stations)} {line.topology}{saving} ({' – '.join(line.stations)})"
+    title = f"{label} · {title}" if label else title
     return f"[synthetic] {title}" if synthetic else title
 
 
@@ -464,9 +466,11 @@ def export_simulation(
     changed: list[str],
     note: str | None = None,
     sim_root: Path | None = None,
+    label: str | None = None,
 ) -> Replay:
     """``processed`` holds network/ and demand/; ``sim_root`` (default ``processed``) the
-    simulation/ of one run (05_simulate.py --showcase writes one per line)."""
+    simulation/ of one run (05_simulate.py --showcase writes one per line); ``label``
+    prefixes the title (a simulation on another demand)."""
     processed, out_dir = Path(processed), Path(out_dir)
     sim_root = Path(sim_root) if sim_root is not None else processed
     nodes = GRAPH_NODES.read(processed / GRAPH_NODES.path)
@@ -528,7 +532,7 @@ def export_simulation(
                 stats=f"{rel_dir}/stats.json",
                 students=students,
             ),
-            "title": _sim_title(line, st, synthetic=note is not None),
+            "title": _sim_title(line, st, synthetic=note is not None, label=label),
         }
     )
     Replay.model_validate(replay.model_dump())

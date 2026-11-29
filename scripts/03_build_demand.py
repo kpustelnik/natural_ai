@@ -3,23 +3,29 @@
     uv run scripts/03_build_demand.py                     # busiest real week (meetings.csv)
     uv run scripts/03_build_demand.py --week 2026-10-26   # another calendar week (a Monday)
     uv run scripts/03_build_demand.py --typical --parity even   # typical week from timetable.csv
+    uv run scripts/03_build_demand.py --config experiments/configs/students_x2_demand.yaml \
+        --out data/processed/students_x2                  # another population, its own dir
 
 Reads usos/*.csv (01_fetch_usos.py), the dorms and stops of the campus, and the walk graph
 (network/nodes.parquet, 02_build_campus.py) when it exists, so legs end in modelled rooms.
 Writes population/dorms.csv, students.parquet, enrollments.parquet, demand/legs.parquet,
 od.parquet and migrations.csv. Formats: docs/data_contracts.md, section 5.
+--out writes them to another dir instead and copies network/ and transit/ there, so the dir
+is a whole processed dir for run_experiments.py, 05_simulate.py and walk_aco.py.
 """
 
 import argparse
 import datetime as dt
 import logging
+import shutil
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import yaml
 
-from metro_agh.config import load_config, path
+from metro_agh.config import ROOT, load_config, path
 from metro_agh.demand.dorms import estimate_dorms
 from metro_agh.demand.legs import build_legs, migrations, od_matrix
 from metro_agh.demand.population import Homes, calendar_slots, modelled_slots, synthesize
@@ -50,10 +56,14 @@ def main() -> int:
     parser.add_argument("--parity", choices=["odd", "even"], default=None, help="with --typical")
     parser.add_argument("--sample", action="store_true", help="campus from data/sample/campus")
     parser.add_argument("--config", default=None, help="YAML of config.yaml keys merged over it")
+    parser.add_argument("--out", default=None, help="write here (+ copies of network/, transit/)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = load_config(override=args.config)
     out = path(cfg, "processed")
+    dest = Path(args.out) if args.out else out
+    if not dest.is_absolute():
+        dest = ROOT / dest
     campus_dir = path(cfg, "sample") / "campus" if args.sample else path(cfg, "campus")
 
     timetable = TIMETABLE.read(out / TIMETABLE.path)
@@ -70,7 +80,7 @@ def main() -> int:
         log.warning("%s missing: legs end in buildings, not rooms", nodes_file)
 
     dorms = estimate_dorms(campus_dir, cfg)
-    DORMS.write(dorms, out / DORMS.path)
+    DORMS.write(dorms, dest / DORMS.path)
     campus = Campus.model_validate(
         yaml.safe_load((campus_dir / "campus.yaml").read_text(encoding="utf-8"))
     )
@@ -108,11 +118,15 @@ def main() -> int:
     od = od_matrix(legs)
     flows = migrations(legs)
 
-    STUDENTS.write(students, out / STUDENTS.path)
-    ENROLLMENTS.write(enrollments, out / ENROLLMENTS.path)
-    LEGS.write(legs, out / LEGS.path)
-    OD.write(od, out / OD.path)
-    MIGRATIONS.write(flows, out / MIGRATIONS.path)
+    STUDENTS.write(students, dest / STUDENTS.path)
+    ENROLLMENTS.write(enrollments, dest / ENROLLMENTS.path)
+    LEGS.write(legs, dest / LEGS.path)
+    OD.write(od, dest / OD.path)
+    MIGRATIONS.write(flows, dest / MIGRATIONS.path)
+    if dest != out:  # the later stages read the walk graph and the timetables next to demand/
+        for sub in ("network", "transit"):
+            if (out / sub).exists():
+                shutil.copytree(out / sub, dest / sub, dirs_exist_ok=True)
     for k, v in sorted({**rep_pop, **rep_legs}.items()):
         log.info("  %s: %s", k, v)
 
@@ -127,7 +141,7 @@ def main() -> int:
         log.info("busiest moves between buildings (student-legs a week):\n%s", top.to_string())
     log.info(
         "demand (%s): %d students, %d legs, %d OD pairs, %d flows -> %s",
-        week, len(students), len(legs), len(od), len(flows), out,
+        week, len(students), len(legs), len(od), len(flows), dest,
     )  # fmt: skip
     return 0
 

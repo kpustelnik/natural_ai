@@ -3,7 +3,9 @@
 A map of the code for making a change without reading everything first. Formats live in
 [docs/data_contracts.md](docs/data_contracts.md), the viewer's design and phase notes in
 [docs/viewer_plan.md](docs/viewer_plan.md), commands in [README.md](README.md), the optimiser
-explained for a presentation in [docs/aco.md](docs/aco.md), what is left in
+explained for a presentation in [docs/aco.md](docs/aco.md), the full technical documentation
+in English (LaTeX, `pdflatex documentation.tex` twice; figures from `docs/figures/`) in
+[docs/documentation/documentation.tex](docs/documentation/documentation.tex), what is left in
 [docs/roadmap.md](docs/roadmap.md). This file
 names files and functions, not line numbers, so it stays true as the code moves.
 
@@ -147,8 +149,8 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 | `web/export_campus.py` | `CampusExport` (`full`, `update` for watch mode, `_building`, `_network`); `export_context`, `export_ground`, `export_network`, `export_stops`, `export_aerial`, `write_replay_catalog`, `write_status_file` |
 | `web/export_demand.py` | `load_web_graph`, `edge_loads_from_od`, `export_demand` (OD → shortest-path edge loads on `network.json`), `refresh_demand` (again after `network.json` changes, + status) |
 | `web/export_metro.py` | `export_aco_run` (`--aco` → `replays/aco-<run>/`, `_aco_title`), `export_best_line` (`--metro` → `replays/sim-<run>/metro.json`), `metro_model`, `shafts`, `load_scene` |
-| `web/export_walk.py` | `--walk`: `results/walk-aco-*/walk_trace.npz` -> `replays/walk-*/` (`export_walk_run`; edges and nodes matched to `network.json` by node keys) |
-| `web/export_sim.py` | `export_simulation` (`--sim`, `--showcase` via `sim_root`: `trips/<scenario>/paths.*`, `day-N.*`, `stats.json`, `students/day-N.*` by `export_students`; `_sim_title`), `PathBuilder` (node paths → web polylines with times; `street`: a bus / tram ride along the outdoor graph), `stats` |
+| `web/export_walk.py` | `--walk`: `results/walk-aco-*/walk_trace.npz` -> `replays/walk-*/` (`export_walk_run`; edges and nodes matched to `network.json` by node keys; `label` of run.json prefixes the title) |
+| `web/export_sim.py` | `export_simulation` (`--sim`, `--showcase` via `sim_root`, `label`: title prefix for another demand: `trips/<scenario>/paths.*`, `day-N.*`, `stats.json`, `students/day-N.*` by `export_students`; `_sim_title`), `PathBuilder` (node paths → web polylines with times; `street`: a bus / tram ride along the outdoor graph), `stats` |
 | `web/fake.py` | `--fake`: `fake_instance` + `weak_aco` (synthetic ACO run: `aco.run_mmas`, short and with a weak heuristic), `fake_population` (students, legs), `write_fake_results`, `write_fake_simulation` |
 | `web/gltf.py` | minimal GLB writer (`Node`, `write_glb`) |
 | `web/binary.py` | header `.json` + `.bin` containers (`write_binary`, `pack`) |
@@ -163,21 +165,21 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 | `scripts/01_fetch_usos.py` | crawl + `build_tables` -> `usos/*.csv`, + `full_tables` -> `usos/all/*.csv` (`--campus-only`, `--buildings`, `--offline`, `--refresh`, `--max-requests`) |
 | `scripts/01_fetch_transit.py` | GTFS -> `transit/stops.csv`, `rides.csv`, `trips.parquet` (`--print-yaml` for campus.yaml) |
 | `scripts/02_build_campus.py` | OSM layers, report, `--bootstrap`, then `network/*.parquet` |
-| `scripts/03_build_demand.py` | dorms, population, legs, OD, migrations for a calendar week (`--week`, default busiest; `--typical`); rooms when `network/nodes.parquet` exists |
+| `scripts/03_build_demand.py` | dorms, population, legs, OD, migrations for a calendar week (`--week`, default busiest; `--typical`); rooms when `network/nodes.parquet` exists; `--out DIR`: another population (`--config` override) in its own processed dir, with copies of `network/` and `transit/` (`data/processed/students_x2/`) |
 | `scripts/plot_experiments.py` | `runs.csv` -> `docs/figures/<experiment>.png` + `.csv`, chosen by what the runs vary: saving vs k (`curve`, `plot_k`); algorithms: per-seed savings + Wilcoxon vs the first variant, Mann–Whitney + Holm + A12 (`by_algorithm`, `plot_algorithms`) and `<experiment>_convergence` (`convergence`, `plot_convergence`); else one panel per parameter (`by_parameter`, `plot_parameters`) |
 | `scripts/build_site.py`, `site/`, `.github/workflows/pages.yml` | GitHub Pages: `site/` (hand-written landing page, `etap-1/`, `etap-2/`, `assets/style.css`) + `web/dist` (viewer built with `--base=./`) + `docs/prezentacje/*.html` + `docs/figures/*.png` → `_site/`; the workflow exports the viewer data from committed files and deploys on push to `main` |
 | `scripts/build_slides.py` | `docs/prezentacje/<deck>/` (deck.json + slides/*.html, Slides format; `assets.json` → `docs/figures/`) → `docs/prezentacje/<deck>.html`: every slide scaled, speaker notes, keyboard navigation |
-| `scripts/walk_aco.py` | ACO level 1: free flow, all-or-nothing, the colony (5 seeds), MSA, alpha ablation -> `results/walk-aco-s42/` + `docs/figures/walk_aco*.png/.csv` |
-| `scripts/plot_extra.py` | figures + tables of the extra experiments: `exact_full`, `heuristic`, `topology`, `sensitivity`, `tunnel` (`tests`: Mann–Whitney / Holm / A12 against a reference) |
+| `scripts/walk_aco.py` | ACO level 1: free flow, all-or-nothing, the colony (5 seeds), MSA, alpha ablation -> `results/walk-aco-s42/` + `docs/figures/walk_aco*.png/.csv`; `--processed --sim --name --label`: another demand -> `results/walk-aco-<name>-s42/`, `walk_aco_<name>*` |
+| `scripts/plot_extra.py` | figures + tables of the extra experiments: `exact_full`, `heuristic`, `topology`, `sensitivity`, `tunnel`, `students_x2` (1× vs 2× students: `_x2_runs`, `_x2_simulations` -> `students_x2.png`, `students_x2_simulation.png`) (`tests`: Mann–Whitney / Holm / A12 against a reference) |
 | `scripts/validate_optimum.py` | tests 1 + 6: sub-instances (`Instance.subset`), brute-force optimum vs every algorithm -> `gap_to_optimum.png/.csv`, `bounds.csv` (no metro ≥ optimum ≥ `teleport_bound`) |
 | `scripts/validate_field.py` | test 5: `field_measurements.csv` vs the graph -> `field_validation.png/.csv` |
 | `scripts/report_metrics.py` | the simulated week's metrics -> `docs/figures/simulation_metrics.csv` |
 | `experiments/configs/k_sweep.yaml` | k = 2 … 10 × 5 seeds on the USOS demand |
 | `scripts/04_optimize.py` | build/load instance, `run_algorithm`, write `results/<run_id>/` + `best_line.json` |
 | `scripts/run_experiments.py` | YAML sweep / ablation → many runs + `runs.csv` + `summary_<name>.csv` |
-| `scripts/05_simulate.py` | stage 5 on `data/processed`; `--showcase`: the runs under `simulate:` in `showcase.yaml` → `data/processed/showcase/<run_id>/` (gitignored, `simulate_showcase`) |
+| `scripts/05_simulate.py` | stage 5 on `data/processed`; `--showcase`: the runs under `simulate:` in `showcase.yaml` → `data/processed/showcase/<run_id>/` (gitignored, `simulate_showcase`; an entry `{run, processed, label}` simulates on another demand and writes `source.json`, which `06_export_web.py --showcase` reads) |
 | `scripts/06_export_web.py` | flags `--campus --sample --watch --aerial --aco --metro --sim --showcase --walk --fake` (`--fake` alone, not with `--aco/--metro/--sim`); `export_replays` (+ `export_demand`) |
-| `experiments/configs/*.yaml` | experiment specs: mode, seeds, sweep / variants. `compare_algorithms.yaml` (8 variants, with / without local search, k = 5), `compare_algorithms_hard.yaml` (k = 10), `aco_ablation.yaml` (MMAS parameters, real data), `aco_grid.yaml` (example on fake data), `k_sweep.yaml`, `showcase.yaml` (viewer only: ACO runs without local search with a trace, so the best line changes; the lines `05_simulate.py --showcase` simulates) |
+| `experiments/configs/*.yaml` | experiment specs: mode, seeds, sweep / variants. `compare_algorithms.yaml` (8 variants, with / without local search, k = 5), `compare_algorithms_hard.yaml` (k = 10), `aco_ablation.yaml` (MMAS parameters, real data), `aco_grid.yaml` (example on fake data), `k_sweep.yaml`, `students_x2.yaml` (2× students, `processed: data/processed/students_x2`, built with `students_x2_demand.yaml`) + `students_x1.yaml` (its 1× reference at k = 10), `showcase.yaml` (viewer only: ACO runs without local search with a trace, so the best line changes; the lines `05_simulate.py --showcase` simulates) |
 | `tests/test_web_export.py` | fixture `exported` (sample campus + synthetic OSM in a temp dir), used by the other export tests |
 | `tests/test_network.py`, `test_interior.py`, `test_osm.py`, `test_schemas.py` | graph, geometry, OSM, contracts |
 | `tests/test_walk.py` | ACO level 1 on a two-route toy graph: all-or-nothing, congestion spreads people (colony and MSA) |

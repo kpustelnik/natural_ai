@@ -8,10 +8,14 @@ Reads network/*.parquet, demand/legs.parquet (data/processed) and the line; writ
 simulation/metro/schedule.parquet and simulation/{no_metro,metro}/legs.parquet.
 --showcase simulates only the best lines of the runs listed under `simulate:` in
 experiments/configs/showcase.yaml, each into data/processed/showcase/<run_id>/ (~15 s a line,
-not committed). Then `06_export_web.py --sim` (or `--showcase`) turns them into replays.
+not committed). An entry `{run: <id>, processed: <dir>, label: <text>}` simulates on the
+demand of another processed dir (students_x2) and writes source.json next to the line, so
+the export reads the same demand and puts the label in the replay title. Then
+`06_export_web.py --sim` (or `--showcase`) turns them into replays.
 """
 
 import argparse
+import json
 import logging
 from pathlib import Path
 
@@ -25,24 +29,33 @@ log = logging.getLogger("05_simulate")
 SHOWCASE = ROOT / "experiments" / "configs" / "showcase.yaml"
 
 
-def showcase_runs() -> list[str]:
-    """Run ids under `simulate:` in experiments/configs/showcase.yaml."""
+def showcase_runs() -> list[dict]:
+    """Entries under `simulate:` in experiments/configs/showcase.yaml as dicts with `run`,
+    optionally `processed` (repo-relative demand dir) and `label`."""
     raw = yaml.safe_load(SHOWCASE.read_text(encoding="utf-8")) or {}
-    return [str(r) for r in raw.get("simulate") or []]
+    return [e if isinstance(e, dict) else {"run": str(e)} for e in raw.get("simulate") or []]
 
 
 def simulate_showcase(cfg: dict) -> None:
     processed, results = path(cfg, "processed"), path(cfg, "results")
-    for run_id in showcase_runs():
+    for entry in showcase_runs():
+        run_id = str(entry["run"])
         run = results / run_id / "run.json"
         if not run.exists():
             log.error("%s missing: run its experiment first", run)
             continue
+        demand = ROOT / entry["processed"] if entry.get("processed") else processed
         out = processed / "showcase" / run_id
         out.mkdir(parents=True, exist_ok=True)
         line = out / "best_line.json"
         line.write_text(load_json(RunMeta, run).best.model_dump_json(indent=2), encoding="utf-8")
-        report(run_simulation(processed, line, cfg, out=out), run_id)
+        source = out / "source.json"
+        if entry.get("processed"):
+            keys = {"processed": entry["processed"], "label": entry.get("label")}
+            source.write_text(json.dumps(keys, ensure_ascii=False), encoding="utf-8")
+        else:
+            source.unlink(missing_ok=True)
+        report(run_simulation(demand, line, cfg, out=out), run_id)
 
 
 def report(sims: dict, label: str) -> None:

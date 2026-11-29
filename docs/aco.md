@@ -278,8 +278,8 @@ iteracji pomagają nieznacznie. Najważniejsze: β, czyli siła heurystyki.
 ### 9.7 Dodatkowe eksperymenty (P1)
 
 Tabele i wykresy: `scripts/plot_extra.py` → `docs/figures/exact_full`, `heuristic`, `topology`,
-`sensitivity`, `tunnel` (`.png` i `.csv`). Testy: Mann–Whitney, Holm, A₁₂ względem pierwszego
-wariantu.
+`sensitivity`, `tunnel`, `students_x2` (`.png` i `.csv`). Testy: Mann–Whitney, Holm, A₁₂
+względem pierwszego wariantu.
 
 **Dokładne optimum całego kampusu** (`exact_full.png`). Przegląd zupełny dla N = 55: k = 2
 (1 485 linii, 6,56 %), k = 3 (78 705, 8,90 %), k = 4 (4,1 mln, 15 min, **10,23 %**). Budżet
@@ -332,6 +332,38 @@ k = 4: 1,4 km, **k = 5: 3,2 km**, k = 7: 2,7 km, k = 10: 5,1 km. Funkcja celu ni
 budowy, więc linia może „zygzakować”: k = 4 daje 3 070 studento-godzin tygodniowo na km
 tunelu, k = 5 tylko 1 530. Gdyby liczyć koszt tunelu, k = 4 lub k = 7 wypadają lepiej niż
 k = 5 (opcja `metro.tunnel_penalty_per_km` pozwala to uwzględnić w optymalizacji).
+
+**Dwa razy więcej studentów** (`students_x2.png`, `students_x2_simulation.png`,
+`walk_aco_students_x2.png`; `.csv` obok). Popyt dla 45 320 studentów zamiast 22 660
+(`students_x2_demand.yaml`: każda kohorta ×2, `data/processed/students_x2/`). Akademiki mają
+te same ~7 000 łóżek, więc mieszka w nich 15 % studentów zamiast 31 %, a reszta dojeżdża na
+przystanki. MMAS + LS, 10 seedów; k = 5 i 7 (5 000 linii) porównujemy z linią z
+`topology.yaml`, a k = 10 (60 000 linii) z `students_x1.yaml` (te same ustawienia przy 1×):
+
+| k | oszczędność 1× | oszczędność 2× | najlepsza linia 2× vs 1× (Jaccard) |
+|---|---|---|---|
+| 5 | 11,60 % | 8,84 % (8,75–8,97) | **te same stacje** (1,0) |
+| 7 | 13,37 % | 10,59 % (10,47–10,64) | 0,56 (C-7, D-14 zamiast C-4, C-3) |
+| 10 | 15,11 % | 12,48 % (12,40–12,50) | **te same stacje** (1,0) |
+
+Przy każdym k i każdym seedzie 2× daje mniejszą oszczędność procentową (Mann–Whitney,
+p_Holm < 0,001, A₁₂ = 1). **Wybór stacji praktycznie się nie zmienia**, zmienia się struktura
+popytu. Z tygodniowej symulacji linii k = 5: mieszkańcy akademików oszczędzają dzięki metru
+~24 % czasu, a dojeżdżający ~6–7 %, przy 2× zaś akademiki dają tylko 18 % czasu podróży
+zamiast 35 %. W liczbach bezwzględnych metro oszczędza więcej: k = 5: 8 040 zamiast
+5 162 studento-godzin tygodniowo (10,1 % zamiast 12,5 %), k = 10: 10 895 zamiast 6 825
+(13,7 % zamiast 16,6 %). Model metra nie ma limitu pojemności pociągów, więc te wyniki są
+górną granicą.
+
+Ruch pieszy w szczycie (ACO poziom 1, §13, środa 9:30–9:45: 10 830 przejść pieszych
+zamiast ~5 400) **przestaje się mieścić**. Przy najkrótszych ścieżkach przejście trwa
+średnio 1 471 s (1×: 383 s, swobodny przepływ 320 s). Kolonia (5 seedów) obniża to do
+422 s (−71 %, MSA: 416 s), ale nawet w równowadze 40–42 odcinki są ponad przepustowością
+(1×: żaden), a najbardziej obciążony ma 1,93 × przepustowość. Feromon nadal pomaga: przy α = 0
+jest 425,3 s, przy α = 2 419,7 s.
+
+Replaye w przeglądarce: „2× students · Week, k = 5 / 10” (`05_simulate.py --showcase`,
+wpisy z `processed:` w `showcase.yaml`) i „2× students · Walk ACO (level 1)”.
 
 ## 10. Związek z pracami w `references/`
 
@@ -416,6 +448,12 @@ uv run scripts/run_experiments.py --config experiments/configs/exact_full.yaml
 uv run scripts/run_experiments.py --config experiments/configs/heuristic.yaml
 uv run scripts/run_experiments.py --config experiments/configs/topology.yaml
 uv run scripts/run_experiments.py --config experiments/configs/sensitivity.yaml
+# 2× studentów (popyt w data/processed/students_x2/)
+uv run scripts/03_build_demand.py --config experiments/configs/students_x2_demand.yaml     --out data/processed/students_x2
+uv run scripts/run_experiments.py --config experiments/configs/students_x2.yaml
+uv run scripts/run_experiments.py --config experiments/configs/students_x1.yaml
+uv run scripts/05_simulate.py --showcase
+uv run scripts/walk_aco.py --processed data/processed/students_x2 --name students_x2     --sim data/processed/showcase/students_x2-k5-mmas-k5-s45 --label "2× students"
 uv run scripts/plot_extra.py all
 # viewer: prawdziwe replaye (ACO i tydzień)
 uv run scripts/06_export_web.py --campus --aco --metro --sim

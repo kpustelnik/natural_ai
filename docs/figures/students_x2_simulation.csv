@@ -1,0 +1,5 @@
+students,k,n_students,n_legs,mean_leg_no_metro_s,mean_leg_metro_s,saving_pct,saved_student_hours_week,saved_min_per_student,metro_pct,transit_pct_no_metro,transit_pct_metro,late_pct_no_metro,late_pct_metro,simulation,line
+1×,5,20674,286169,518.4,453.4,12.53,5161.98,14.98,29.04,40.74,23.24,0.54,0.47,simulation (best_line.json),H-D8|C-4|U-9|D-10|A-0
+1×,10,20674,286169,518.4,432.5,16.56,6824.87,19.81,37.64,40.74,19.78,0.54,0.47,showcase/compare_algorithms_hard-mmas-ls-mmas-k10-s42,U-13|D-14A|D-10|C-7|A-0|B-4|H-D8|U-9|C-4|D-11
+2×,5,41299,568211,505.7,454.7,10.07,8040.31,11.68,26.04,40.56,27.0,0.55,0.48,showcase/students_x2-k5-mmas-k5-s45,U-9|D-10|C-4|A-0|H-D8
+2×,10,41299,568211,505.7,436.6,13.65,10895.35,15.83,32.61,40.56,23.52,0.55,0.48,showcase/students_x2-k10-mmas-k10-s42,U-13|D-14A|D-10|C-7|A-0|B-4|H-D8|U-9|C-4|D-11

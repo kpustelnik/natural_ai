@@ -21,11 +21,12 @@ Formats: docs/data_contracts.md, section 10.
 
 import argparse
 import contextlib
+import json
 import logging
 import sys
 from pathlib import Path
 
-from metro_agh.config import load_config, path
+from metro_agh.config import ROOT, load_config, path
 from metro_agh.web.export_campus import CampusExport, write_replay_catalog, write_status_file
 from metro_agh.web.export_demand import export_demand, refresh_demand
 from metro_agh.web.export_metro import export_aco_run, export_best_line, load_scene
@@ -86,8 +87,12 @@ def export_replays(cfg: dict, args: argparse.Namespace) -> int:
         export_demand(cfg, path(cfg, "processed"), out, changed)
     for sim_dir in showcase:  # more lines, each simulated on its own (05 --showcase)
         root = sim_dir.parent
+        demand, label = path(cfg, "processed"), None
+        if (root / "source.json").exists():  # simulated on another demand (students_x2)
+            source = json.loads((root / "source.json").read_text(encoding="utf-8"))
+            demand, label = ROOT / source["processed"], source.get("label")
         export_simulation(
-            cfg, path(cfg, "processed"), root / "best_line.json", out, changed, sim_root=root
+            cfg, demand, root / "best_line.json", out, changed, sim_root=root, label=label
         )
     if args.walk:  # ACO level 1: every results/walk-aco-*/ (scripts/walk_aco.py)
         walks = sorted(p.parent for p in results.glob("*/walk_trace.npz"))

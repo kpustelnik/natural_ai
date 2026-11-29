@@ -16,7 +16,7 @@ Dzięki temu prowadzący widzi postęp: najpierw działający system i pierwszy 
 **Slajdy** (otwórz w przeglądarce, notatki do mówienia pod każdym slajdem):
 
 - [`docs/prezentacje/prezentacja-1.html`](prezentacje/prezentacja-1.html): etap 1, 23 slajdy;
-- [`docs/prezentacje/prezentacja-2.html`](prezentacje/prezentacja-2.html): etap 2, 19 slajdów.
+- [`docs/prezentacje/prezentacja-2.html`](prezentacje/prezentacja-2.html): etap 2, 21 slajdów.
 
 Źródła są w `docs/prezentacje/prezentacja-1/` i `prezentacja-2/` (`deck.json` + jeden plik
 HTML na slajd, format Slides z claude.ai; wykresy z `docs/figures/` przez `assets.json`). Po
@@ -196,6 +196,20 @@ dała 11,5 % mniej „wysiłku” niż obecna trasa.
 - Na prezentacji 1 była to „przykładowa linia”; teraz wiemy, że jest najlepsza dla k = 5 i że
   nie zależy od założeń o pociągach. Demo: zakładka Stats (widok obok siebie był na
   prezentacji 1).
+</details>
+
+<details>
+<summary>10b. Dwa razy więcej studentów (2 min)</summary>
+
+- 45 320 studentów zamiast 22 660 (każdy rocznik ×2), 568 tys. przejść, te same akademiki;
+  MMAS + LS, 10 ziaren (`students_x2.png`).
+- Funkcja celu: k = 5 11,6 → 8,8 %, k = 7 13,4 → 10,6 %, k = 10 15,1 → 12,5 %; gorzej w
+  każdym uruchomieniu (A₁₂ = 1), ale stacje te same przy k = 5 i 10 (przy k = 7 Jaccard 0,56).
+- Symulacja (`students_x2_simulation.png`): 2×, k = 5 10,1 % i 8 040 studento-godzin
+  tygodniowo (1×: 12,5 % i 5 162); k = 10: 1× 16,6 %, 2× 13,7 %.
+- Dlaczego procent spada: akademiki oszczędzają ok. 24 %, dojeżdżający 6–7 %; przy 2×
+  akademiki to 18 % czasu przejść zamiast 35 %. Bez pojemności pociągów, więc górne granice.
+- Poziom 1 przy 2× tylko w notatkach (był na prezentacji 1).
 </details>
 
 <details>

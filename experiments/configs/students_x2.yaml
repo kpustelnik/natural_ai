@@ -1,0 +1,30 @@
+# Twice the students: does the line change, and how much does it save? The demand of
+# data/processed/students_x2 (students_x2_demand.yaml: 45,320 students, the dorms as they
+# are, so the extra half arrive at the stops). MMAS + local search, 10 seeds. k = 5 and 7:
+# 5,000 distinct lines, the runs of the line in topology.yaml, which are the 1× reference;
+# k = 10: 60,000 (one descent takes ~6,000, as in compare_algorithms_hard.yaml), the 1×
+# reference is students_x1.yaml. docs/aco.md, "Twice the students".
+#
+#   uv run scripts/03_build_demand.py --config experiments/configs/students_x2_demand.yaml \
+#       --out data/processed/students_x2
+#   uv run scripts/run_experiments.py --config experiments/configs/students_x2.yaml
+#   uv run scripts/run_experiments.py --config experiments/configs/students_x1.yaml
+#   uv run scripts/05_simulate.py --showcase         # students_x2-k5 is listed in showcase.yaml
+#   uv run scripts/walk_aco.py --processed data/processed/students_x2 --name students_x2
+#   uv run scripts/plot_extra.py students_x2
+
+name: students_x2
+description: twice the students (45,320), k = 5, 7 and 10
+mode: variants
+processed: data/processed/students_x2
+seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]
+save_trace: false
+
+defaults:
+  optimize: { algorithm: mmas, local_search: true, max_evaluations: 5000 }
+  aco: { n_ants: 20, n_iterations: 1000 }
+
+variants:
+  - { name: k5, metro.n_stations: 5 }
+  - { name: k7, metro.n_stations: 7 }
+  - { name: k10, metro.n_stations: 10, optimize.max_evaluations: 60000, aco.n_iterations: 5000 }

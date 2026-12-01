@@ -1,0 +1,56 @@
+{
+  "provenance": {
+    "schema_version": 1,
+    "generated_at": "2026-12-01T21:02:15+01:00",
+    "generator": "run_experiments.py",
+    "config_hash": "d98426878a25f5b5",
+    "git_commit": "c50c352"
+  },
+  "run_id": "compare_algorithms_hard-random-ls-random-k10-s57",
+  "experiment": "compare_algorithms_hard",
+  "algorithm": "random",
+  "instance": "D:/mateusz/studia/7_semestr/natural_ai/data/processed/instance/instance.npz",
+  "instance_hash": "8c0ccb8b16174a29",
+  "seed": 57,
+  "params": {
+    "n_ants": 20,
+    "n_iterations": 5000,
+    "k": 10,
+    "topology": "line",
+    "n_candidates": 55,
+    "local_search": true,
+    "overrides": {
+      "optimize.algorithm": "random"
+    },
+    "tag": "random-ls"
+  },
+  "eval_budget": 60000,
+  "evaluations": 60000,
+  "wall_time_s": 88.85,
+  "best": {
+    "provenance": {
+      "schema_version": 1,
+      "generated_at": "2026-12-01T21:02:15+01:00",
+      "generator": "run_experiments.py",
+      "config_hash": "d98426878a25f5b5",
+      "git_commit": "c50c352"
+    },
+    "run_id": "compare_algorithms_hard-random-ls-random-k10-s57",
+    "topology": "line",
+    "stations": [
+      "C-4",
+      "U-9",
+      "H-D8",
+      "B-4",
+      "C-3",
+      "A-0",
+      "C-7",
+      "D-10",
+      "D-14A",
+      "U-13"
+    ],
+    "objective_s": 129986579.1,
+    "baseline_s": 153077344.0,
+    "lower_bound_s": 90876925.5
+  }
+}

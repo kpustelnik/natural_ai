@@ -1,0 +1,60 @@
+{
+  "provenance": {
+    "schema_version": 1,
+    "generated_at": "2026-12-01T21:42:16+01:00",
+    "generator": "run_experiments.py",
+    "config_hash": "7b6ce1cf61c5da3b",
+    "git_commit": "c50c352"
+  },
+  "run_id": "k_sweep-k9-mmas-k9-s42",
+  "experiment": "k_sweep",
+  "algorithm": "mmas",
+  "instance": "D:/mateusz/studia/7_semestr/natural_ai/data/processed/instance/instance.npz",
+  "instance_hash": "8c0ccb8b16174a29",
+  "seed": 42,
+  "params": {
+    "n_ants": 50,
+    "n_iterations": 200,
+    "alpha": 1.0,
+    "beta": 1.0,
+    "rho": 0.1,
+    "tau_min_ratio": 0.01,
+    "local_search": true,
+    "heuristic": "demand_distance",
+    "k": 9,
+    "topology": "line",
+    "n_candidates": 55,
+    "overrides": {
+      "metro.n_stations": 9
+    },
+    "tag": "k9"
+  },
+  "eval_budget": 10000,
+  "evaluations": 153893,
+  "wall_time_s": 155.69,
+  "best": {
+    "provenance": {
+      "schema_version": 1,
+      "generated_at": "2026-12-01T21:42:16+01:00",
+      "generator": "run_experiments.py",
+      "config_hash": "7b6ce1cf61c5da3b",
+      "git_commit": "c50c352"
+    },
+    "run_id": "k_sweep-k9-mmas-k9-s42",
+    "topology": "line",
+    "stations": [
+      "U-13",
+      "D-14A",
+      "D-10",
+      "C-7",
+      "A-0",
+      "B-4",
+      "H-D8",
+      "U-9",
+      "C-4"
+    ],
+    "objective_s": 130611559.3,
+    "baseline_s": 153077344.0,
+    "lower_bound_s": 90876925.5
+  }
+}

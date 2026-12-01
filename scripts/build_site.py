@@ -1,17 +1,12 @@
 """Assemble the GitHub Pages site in _site/ (the workflow .github/workflows/pages.yml).
 
-    uv run scripts/06_export_web.py --campus --aco --metro --sim   # viewer data
-    cd web && npm run build -- --base=./ && cd ..                  # viewer -> web/dist
-    uv run scripts/build_slides.py                                 # slides -> docs/prezentacje
-    uv run scripts/build_site.py                                   # -> _site/
-    python -m http.server -d _site                                 # preview on :8000
+The site is the 3D viewer alone, at the root of the site, with its data:
 
-Layout of the site (all links relative, so it works under any base path):
-
-    index.html, etap-1/, etap-2/, assets/   from site/ (hand-written pages)
-    viewer/                                 web/dist (the 3D viewer with its data/)
-    prezentacje/prezentacja-{1,2}.html      the slides (docs/prezentacje/)
-    figures/*.png                           docs/figures/ (slides and the stage-2 page)
+    uv run scripts/05_simulate.py --showcase
+    uv run scripts/06_export_web.py --campus --aco --metro --sim --showcase --walk
+    cd web && npm run build -- --base=./ && cd ..     # viewer -> web/dist
+    uv run scripts/build_site.py                      # -> _site/
+    python -m http.server -d _site                    # preview on :8000
 """
 
 from __future__ import annotations
@@ -31,14 +26,7 @@ def build(out: Path, viewer: Path) -> None:
         raise SystemExit(f"{viewer}/data has no scene.json: run 06_export_web.py before the build")
     if out.exists():
         shutil.rmtree(out)
-    shutil.copytree(ROOT / "site", out)
-    shutil.copytree(viewer, out / "viewer")
-    (out / "prezentacje").mkdir()
-    for deck in sorted((ROOT / "docs" / "prezentacje").glob("*.html")):
-        shutil.copy2(deck, out / "prezentacje" / deck.name)
-    (out / "figures").mkdir()
-    for fig in sorted((ROOT / "docs" / "figures").glob("*.png")):
-        shutil.copy2(fig, out / "figures" / fig.name)
+    shutil.copytree(viewer, out)
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"wrote {out} ({size / 2**20:.0f} MB)")

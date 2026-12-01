@@ -7,6 +7,9 @@ build/
 dist/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
 # --- Sekrety ---
 .env
@@ -28,13 +31,17 @@ node_modules/
 # --- Jupyter ---
 .ipynb_checkpoints/
 
-# --- Edytory i systemy ---
+# --- Edytory, systemy, asystenci ---
 .idea/
+.claude/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+~$*
+*.tmp
+*.bak
 
 # --- Sprawozdanie (LaTeX) ---
 *.aux
@@ -44,6 +51,12 @@ Thumbs.db
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+*.bbl
+*.blg
+*.lof
+*.lot
+*.nav
+*.snm
 
 # --- Literatura (PDF tylko lokalnie) ---
 /references/
@@ -53,3 +66,7 @@ _site/
 
 # --- 05_simulate.py --showcase (odtwarzalne w ~1 min) ---
 data/processed/showcase/
+
+# --- Dokumenty tylko lokalnie (stare szkice opisu, dokumentacja LaTeX) ---
+docs/sprawozdanie/
+docs/documentation/

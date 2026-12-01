@@ -1,14 +1,12 @@
-# 🚇 Metro AGH
+# Metro AGH
 
-Projekt semestralny z przedmiotu **Algorytmy inteligentne inspirowane naturą** (AGH, WEAIiIB).
+Projekt semestralny z przedmiotu Algorytmy inteligentne inspirowane naturą (AGH, WEAIiIB).
 
-**Pytanie badawcze:** gdzie na kampusie AGH postawić linię metra (k stacji), aby zminimalizować łączny czas przemieszczania się studentów między budynkami w trakcie tygodnia zajęć?
+Szukamy linii metra przez kampus AGH: które k budynków dostaje stację i w jakiej kolejności, tak żeby studenci w tygodniu zajęć łącznie jak najkrócej przechodzili między budynkami. Linię projektuje algorytm mrówkowy (MAX-MIN Ant System). Funkcja celu liczy czasy dojść na grafie złożonym z chodników z OpenStreetMap, budynków (wejścia, a wnętrza tam, gdzie są opisane w YAML) i szybów metra. Popyt pochodzi z planów zajęć w USOS.
 
-**Metoda:** algorytm mrówkowy (MAX-MIN Ant System) projektuje linię metra, a funkcja celu liczy czasy dojść na grafie *chodniki (OpenStreetMap) + budynki (wejścia; wnętrza, gdy są w YAML) + szyby metra*, z popytem wyznaczonym z planów zajęć w USOS.
+Wynikiem jest interaktywny model 3D kampusu (three.js): bryły budynków, metro z kursującymi pociągami i ruch ok. 20 500 studentów, którzy mają zajęcia w modelowanym tygodniu, w wariancie bez metra i z metrem. Wizualizacja działa online: **https://kpustelnik.github.io/natural_ai/**.
 
-**Wynik:** interaktywny model 3D kampusu (three.js) z bryłami budynków (wnętrza LOD2/3 na przykładowym kampusie, `--sample`), metrem i animacją ruchu ok. 20 500 studentów (tych z zajęciami w modelowanym tygodniu) w wariantach *bez metra* i *z metrem*.
-
----
+Najlepsza linia z 5 stacjami skraca łączny czas przejść o 11,6 %, a z 10 stacjami o 15,1 %. Szczegóły wyników są w [docs/aco.md](docs/aco.md).
 
 ## Spis treści
 
@@ -20,10 +18,9 @@ Projekt semestralny z przedmiotu **Algorytmy inteligentne inspirowane naturą** 
 - [Model](#model)
 - [Walidacja](#walidacja)
 - [Wizualizacja](#wizualizacja)
+- [Strona projektu](#strona-projektu-github-pages)
+- [Zasady pracy w repo](#zasady-pracy-w-repo)
 - [Podział pracy](#podział-pracy)
-- [Roadmapa](#roadmapa)
-
----
 
 ## Pipeline
 
@@ -50,27 +47,27 @@ data/campus/     ├──► network/nodes.parquet, edges.parquet ─┤
                          web/public/data/ ──► web/ (React + three.js)
 ```
 
-Każdy etap to osobny skrypt w `scripts/` czytający pliki z poprzedniego etapu. Dzięki temu da się pracować równolegle na danych testowych (`data/sample/`), zanim spłyną prawdziwe dane z USOS. Formaty wszystkich plików między etapami: **[docs/data_contracts.md](docs/data_contracts.md)**.
-
----
+Każdy etap to osobny skrypt w `scripts/`, który czyta pliki zapisane przez poprzedni. Dzięki temu dało się pracować równolegle na danych testowych z `data/sample/`, zanim przyszły prawdziwe dane z USOS. Formaty plików między etapami opisuje [docs/data_contracts.md](docs/data_contracts.md).
 
 ## Struktura katalogów
 
-Szczegółowa mapa kodu (który plik i która funkcja odpowiada za co, gdzie wprowadzić typowe zmiany): [ARCHITECTURE.md](ARCHITECTURE.md).
+Dokładną mapę kodu (który plik i która funkcja za co odpowiada) ma [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```
 metro-agh/
 ├── README.md
+├── ARCHITECTURE.md             # mapa kodu: pliki i główne funkcje
+├── MAIN_IDEA.md                # pomysł projektu na przykładzie, bez kodu
 ├── pyproject.toml              # zależności, konfiguracja ruff i pytest
 ├── uv.lock                     # zamrożone wersje zależności (generuje `uv lock`)
 ├── .python-version             # wersja Pythona dla uv
 ├── config.yaml                 # wszystkie parametry (ACO, model czasu, obszar kampusu)
-├── .gitignore
-├── .gitattributes              # LF wszędzie, diffy notebooków
+├── .gitattributes              # LF wszędzie
 ├── .editorconfig               # wcięcia, kodowanie, końce linii
 ├── .pre-commit-config.yaml     # ruff, nbstripout, ochrona przed dużymi plikami i kluczami
 ├── .github/
 │   ├── workflows/ci.yml        # ruff + pytest oraz typy, testy i build web/ (PR i push na main)
+│   ├── workflows/pages.yml     # GitHub Pages: wizualizacja 3D
 │   └── pull_request_template.md
 ├── .vscode/                    # rekomendowane rozszerzenia i ustawienia
 │
@@ -86,7 +83,7 @@ metro-agh/
 │   │   ├── campus.yaml         #   przejścia między budynkami, poprawki OSM, przystanki
 │   │   ├── osm_building_map.csv #  poprawki klasyfikacji budynków z OSM
 │   │   └── usos_room_map.csv   #   poprawki mapowania sal z USOS
-│   ├── processed/              # [w repo, poza fake/] wyniki etapów pipeline'u
+│   ├── processed/              # [w repo, poza fake/ i showcase/] wyniki etapów pipeline'u
 │   │   ├── osm/                #   campus.gpkg (QGIS), report.md, preview.html
 │   │   ├── usos/               #   timetable.csv, groups.csv, cohorts.csv, group_cohorts.csv, rooms.csv
 │   │   ├── transit/            #   stops.csv, rides.csv, trips.parquet (GTFS)
@@ -94,13 +91,12 @@ metro-agh/
 │   │   ├── demand/             #   legs.parquet, od.parquet, migrations.csv
 │   │   ├── network/            #   nodes.parquet, edges.parquet
 │   │   ├── instance/           #   instance.npz (wejście ACO)
-│   │   └── simulation/         #   przejścia studentów i rozkład metra
+│   │   ├── simulation/         #   przejścia studentów i rozkład metra
+│   │   └── students_x2/        #   ten sam kampus z dwa razy większą liczbą studentów
 │   ├── sample/                 # [w repo] mały syntetyczny zestaw do testów i developmentu
-│   └── validation/             # [w repo] pomiary terenowe
-│       └── field_measurements.csv
+│   └── validation/             # [w repo] szablon pomiarów terenowych
 │
-├── src/metro_agh/              # kod biblioteczny (importowany przez skrypty i notebooki)
-│   ├── __init__.py
+├── src/metro_agh/              # kod biblioteczny (importowany przez skrypty)
 │   ├── config.py               # wczytanie config.yaml, provenance plików
 │   ├── schemas/                # kontrakty danych (pydantic + tabele), patrz docs/data_contracts.md
 │   ├── usos/                   # publiczne USOS API + katalog USOSweb, bez logowania
@@ -135,8 +131,10 @@ metro-agh/
 │   │   ├── random_search.py    # losowe linie, ten sam budżet co mrówki
 │   │   ├── greedy.py           # zachłanne dokładanie stacji
 │   │   └── brute_force.py      # optimum dokładne na małych instancjach
+│   ├── walk/assign.py          # ACO poziom 1: ruch pieszy w szczycie z tłokiem na chodnikach
 │   ├── optimize.py             # wybór algorytmu: optimize.algorithm
 │   ├── experiments.py          # serie uruchomień: przeglądy parametrów, ablacje, runs.csv
+│   ├── stats.py                # testy statystyczne: Mann–Whitney, Holm, A12
 │   ├── validation.py           # pomiary terenowe vs graf (MAE)
 │   ├── figures.py              # wspólny styl wykresów do sprawozdania
 │   ├── simulation/
@@ -153,31 +151,28 @@ metro-agh/
 │       ├── export_campus.py    # scene, budynki, kontekst, teren, sieć, issues, katalog replayów
 │       ├── export_metro.py     # replaye: przebieg ACO (trace) i linia metra z pociągami
 │       ├── export_sim.py       # replay symulacji: ścieżki, odcinki na każdy dzień, stats.json
+│       ├── export_walk.py      # replay ACO poziomu 1 (ruch pieszy)
 │       ├── export_demand.py    # OD -> obciążenie krawędzi grafu (demand.json)
-│       ├── fake.py             # --fake: syntetyczny przebieg ACO i tydzień studentów (do rozwijania przeglądarki)
+│       ├── fake.py             # --fake: syntetyczny przebieg ACO i tydzień studentów
 │       ├── yaml_errors.py      # błędy walidacji YAML z numerem linii
 │       ├── aerial.py           # ortofotomapa GUGiK (WMS) jako podkład
 │       └── watch.py            # tryb --watch: przebudowa po zapisie pliku
 │
-├── scripts/                    # punkty wejścia, uruchamiane po kolei
-│   ├── 01_fetch_usos.py
-│   ├── 01_fetch_transit.py
-│   ├── 02_build_campus.py
-│   ├── 03_build_demand.py
-│   ├── 04_optimize.py
-│   ├── 05_simulate.py
-│   ├── 06_export_web.py
+├── scripts/                    # punkty wejścia
+│   ├── 01_fetch_usos.py … 06_export_web.py   # pipeline, uruchamiany po kolei
 │   ├── run_experiments.py      # seria uruchomień do walidacji (seedy, parametry)
 │   ├── plot_experiments.py     # runs.csv -> wykresy w docs/figures/
+│   ├── plot_extra.py           # wykresy eksperymentów dodatkowych (topologia, tunel, 2× studentów…)
+│   ├── walk_aco.py             # ACO poziom 1: ruch pieszy z tłokiem
 │   ├── validate_optimum.py     # luka do optimum (brute force) i granice
 │   ├── validate_field.py       # pomiary terenowe vs graf
-│   └── report_metrics.py       # metryki symulowanego tygodnia
+│   ├── report_metrics.py       # metryki symulowanego tygodnia
+│   ├── build_slides.py         # slajdy prezentacji -> docs/prezentacje/*.html
+│   └── build_site.py           # wizualizacja -> _site/ (GitHub Pages)
 │
 ├── experiments/
 │   ├── configs/                # konfiguracje eksperymentów (YAML)
-│   └── results/                # [w repo] CSV z wynikami, logi zbieżności
-│
-├── notebooks/                  # eksploracja i wykresy do sprawozdania
+│   └── results/                # [w repo] przebiegi: run.json, convergence.csv, progress.csv, runs.csv
 │
 ├── web/                        # wizualizacja: React + three.js (React Three Fiber), TypeScript, Vite
 │   ├── package.json
@@ -197,22 +192,19 @@ metro-agh/
 │
 ├── docs/
 │   ├── data_contracts.md       # formaty wszystkich plików między etapami
+│   ├── aco.md                  # optymalizacja i wyniki, materiał do prezentacji
 │   ├── literatura.md           # przegląd literatury z notatkami
+│   ├── roadmap.md              # co zrobione, co zostało
 │   ├── viewer_plan.md          # plan i notatki z budowy przeglądarki
-│   ├── figures/                # wykresy do sprawozdania
-│   └── sprawozdanie/           # finalny raport
+│   ├── figures/                # wykresy i tabele do sprawozdania
+│   └── prezentacje/            # slajdy obu prezentacji (źródła i gotowy HTML)
 │
 └── tests/                      # pytest, jeden plik na moduł (lista w ARCHITECTURE.md)
-    ├── test_aco.py             # funkcja celu + MMAS na małej instancji
-    ├── test_schemas.py         # dane z data/sample zgodne z kontraktami
-    └── fixtures/usos/          # zapisane strony USOSweb dla parserów
 ```
-
----
 
 ## Instalacja
 
-Środowiskiem zarządza **[uv](https://docs.astral.sh/uv/)**: sam pobiera właściwego Pythona (`.python-version`) i instaluje zależności dokładnie z `uv.lock`, więc każdy w zespole ma identyczne wersje.
+Środowiskiem zarządza [uv](https://docs.astral.sh/uv/). Sam pobiera Pythona w wersji z `.python-version` i instaluje zależności dokładnie z `uv.lock`, więc każdy w zespole ma te same wersje.
 
 ```bash
 # 1. instalacja uv (raz na komputer)
@@ -224,44 +216,30 @@ git clone <repo-url> metro-agh
 cd metro-agh
 uv sync                              # tworzy .venv i instaluje wszystko (z grupą dev)
 uv run pre-commit install            # hooki przed każdym commitem
-uv run nbdime config-git --enable    # czytelne diffy notebooków (opcjonalnie)
 ```
 
-Dodawanie zależności: `uv add <pakiet>` (lub `uv add --dev <pakiet>`). Commitujemy zmieniony `pyproject.toml` **i** `uv.lock`.
-
-> `uv.lock` musi być w repo — bez niego CI (`uv sync --locked`) nie przejdzie.
-
-Główne zależności:
+Zależność dodaje się przez `uv add <pakiet>` (albo `uv add --dev <pakiet>`). Commitujemy wtedy zmieniony `pyproject.toml` razem z `uv.lock`; bez aktualnego `uv.lock` CI (`uv sync --locked`) nie przejdzie.
 
 | Obszar | Biblioteki |
 |---|---|
 | Dane | `requests`, `pandas`, `pyarrow`, `pydantic`, `pillow` |
 | Geo i grafy | `osmnx`, `geopandas`, `shapely`, `pyproj`, `networkx` |
-| Algorytmy | `numpy` |
+| Algorytmy | `numpy`, `numba` |
 | Eksperymenty | `scipy`, `matplotlib`, `tqdm` |
 | Dev | `pytest`, `ruff`, `pre-commit`, `jupyterlab`, `nbstripout`, `nbdime` |
 | Web | `react`, `three`, `@react-three/fiber`, `three-mesh-bvh`, `vite`, `typescript` |
 
-Wizualizacja wymaga **Node.js** (LTS): `cd web && npm install`. Zależności (React, three.js, React Three Fiber, three-mesh-bvh, Vite, TypeScript) są w `web/package.json`.
+Wizualizacja potrzebuje Node.js (LTS): `cd web && npm install`.
 
 ### Dane z USOS i komunikacji miejskiej
 
-`01_fetch_usos.py` korzysta wyłącznie z publicznych źródeł AGH: anonimowych metod USOS API
-(`apps.usos.agh.edu.pl`: budynki, sale, pojemności) i publicznego katalogu USOSweb (plany sal,
-grupy przedmiotów = kohorty, liczba osób w grupach i limity miejsc), a domyślnie
-(`usos.scope: all`) także katalog wszystkich jednostek AGH i daty wszystkich spotkań semestru:
-`usos/all/` ma wszystkie kierunki i semestry, przedmioty, grupy zajęć i spotkania w każdej sali
-(`--campus-only` ogranicza crawl do sal kampusu). Nie trzeba kluczy ani
-logowania; nazwiska prowadzących nie są zapisywane. Pierwszy pełny crawl to kilka tysięcy stron
-(około godziny przy `usos.delay_s`), potem wszystko jest w cache `data/raw/usos/`
-(`--offline` przebudowuje CSV bez sieci). Uruchamiaj go w tygodniu zajęć: plany sal pokazują
-bieżący tydzień. `01_fetch_transit.py` pobiera otwarte GTFS ZTP Kraków.
+`01_fetch_usos.py` korzysta tylko z publicznych źródeł AGH: anonimowych metod USOS API (`apps.usos.agh.edu.pl`: budynki, sale, pojemności) i publicznego katalogu USOSweb (plany sal, grupy przedmiotów, czyli kohorty, liczba osób w grupach i limity miejsc). Przy domyślnym `usos.scope: all` pobiera też katalog wszystkich jednostek AGH i daty wszystkich spotkań semestru, więc `usos/all/` ma wszystkie kierunki i semestry, przedmioty, grupy zajęć i spotkania w każdej sali. `--campus-only` ogranicza crawl do sal kampusu.
 
----
+Nie trzeba kluczy ani logowania, a nazwiska prowadzących nie są zapisywane. Pierwszy pełny crawl to kilka tysięcy stron, czyli około godziny przy `usos.delay_s`. Potem wszystko leży w cache `data/raw/usos/`, a `--offline` przebudowuje CSV bez sieci. Crawl trzeba uruchamiać w tygodniu zajęć, bo plany sal pokazują bieżący tydzień. `01_fetch_transit.py` pobiera otwarte GTFS ZTP Kraków.
 
 ## Uruchomienie
 
-Pipeline krok po kroku (każdy skrypt czyta parametry z `config.yaml`):
+Wyniki etapów (`data/processed/`) i przebiegi (`experiments/results/`) są w repo, więc do oglądania wizualizacji nie trzeba pobierać USOS ani liczyć pipeline'u od nowa. Pełny pipeline, krok po kroku (każdy skrypt czyta parametry z `config.yaml`):
 
 ```bash
 uv run scripts/01_fetch_usos.py          # -> data/raw/usos, data/processed/usos/*.csv + usos/all/ (cały USOS)
@@ -273,9 +251,9 @@ uv run scripts/05_simulate.py            # -> simulation/{no_metro,metro}/legs.p
 uv run scripts/06_export_web.py --campus # -> web/public/data/ (kampus dla przeglądarki)
 ```
 
-Eksport dla przeglądarki ma dodatkowe flagi: `--watch` (przebudowuje po każdym zapisie YAML, jeden budynek razem z grafem w ok. 0,2 s), `--aerial` (raz pobiera ortofotomapę GUGiK do `data/raw/aerial/`, kolejne eksporty używają kopii) i `--sample`.
+Eksport dla przeglądarki ma dodatkowe flagi: `--watch` przebudowuje po każdym zapisie YAML (jeden budynek razem z grafem w ok. 0,2 s), `--aerial` raz pobiera ortofotomapę GUGiK do `data/raw/aerial/` (kolejne eksporty używają kopii), a `--sample` bierze kampus testowy.
 
-Replaye (po `--campus`, bo pozycje stacji biorą się ze `scene.json`):
+Replaye eksportuje się po `--campus`, bo pozycje stacji pochodzą ze `scene.json`:
 
 ```bash
 uv run scripts/06_export_web.py --aco      # każdy experiments/results/<run_id>/ z trace.npz -> replay ACO
@@ -297,9 +275,9 @@ uv run scripts/02_build_campus.py --bootstrap   # + szkielety YAML nowych budynk
 uv run scripts/02_build_campus.py --refresh     # pobierz OSM ponownie (zamiast z data/raw/osm)
 ```
 
-Wynik: `data/processed/osm/campus.gpkg` (otwórz w QGIS), `preview.html` (mapa w przeglądarce) i `report.md` (lista rzeczy do sprawdzenia ręcznie). Istniejące pliki w `data/campus/buildings/` nigdy nie są nadpisywane.
+Powstają `data/processed/osm/campus.gpkg` (do otwarcia w QGIS), `preview.html` (mapa w przeglądarce) i `report.md` (lista rzeczy do sprawdzenia ręcznie). Istniejących plików w `data/campus/buildings/` skrypt nigdy nie nadpisuje.
 
-Kampus testowy: `--sample` bierze budynki, akademiki i przystanki z `data/sample/campus/`, ale plan zajęć nadal czyta z `data/processed/usos/` i zapisuje wyniki do `data/processed/` (nadpisuje śledzone pliki `population/`, `demand/`):
+Kampus testowy: `--sample` bierze budynki, akademiki i przystanki z `data/sample/campus/`, ale plan zajęć nadal czyta z `data/processed/usos/` i zapisuje wyniki do `data/processed/`, nadpisując śledzone pliki w `population/` i `demand/`:
 
 ```bash
 uv run scripts/03_build_demand.py --sample
@@ -316,17 +294,13 @@ npm test                                 # testy jednostkowe (vitest)
 npm run gen:types                        # typy TS z schemas/web, po zmianie kontraktów
 ```
 
-Skróty w przeglądarce: `/` szukaj (także sale, np. `D-17/1.38`), `F` pokaż zaznaczenie, `Esc` odznacz, `1` / `2` / `3` kamera 3D / plan / spacer (WASD, Shift bieg, kółko prędkość, Spacja / Ctrl lub C lot w górę / w dół, także do metra, G z powrotem chód, Esc powrót; w 3D lewy przycisk obraca wokół punktu pod kursorem, prawy / środkowy przesuwa trzymając ten punkt, kółko przybliża do kursora, kamera może zejść pod ziemię), `X` przezroczysty grunt (metro i czekający na peronach), w odtwarzaczu `←` / `→` 15 min (Shift: godzina), `Shift+PageUp` / `PageDown` poprzedni / następny blok zajęć, `Home` / `End` początek / koniec dnia, klik na studenta: jego dzień w zakładce *Student*, `PageUp` / `PageDown` piętro wybranego budynku, `M` pomiar, `R` trasa (zakładka *Route*: najszybsza droga między salą, budynkiem, przystankiem lub dowolnym punktem grafu, z podziałem na odcinki na zewnątrz / w środku / schody), `\` ukryj panele, spacja odtwarzanie, `P` tryb prezentacji (tylko widok i odtwarzacz), `S` zrzut ekranu (PNG z etykietami), `?` lista skrótów, `` ` `` licznik klatek (fps, wywołania rysowania). Alt+klik kopiuje współrzędne lokalne `[x, y]` budynku, Alt+Shift+klik zbiera łamaną, `Enter` kopiuje ją w formacie YAML. Widok (zakładka, zaznaczenie, piętro, kamera, replay) jest w adresie URL, więc przeładowanie strony go nie gubi. `#stage=1` pokazuje wizualizację jak na etapie 1 (bez wykresów na żywo, zakładki Stats i replayów z etapu 2; `web/src/lib/stage.ts`).
-
-Wejście do budynku: zaznacz go i kliknij *Enter* w inspektorze (albo `PageUp`). Zakładka *Building* wyszarza resztę kampusu, a wybrane piętro jest przecięte na wysokości 1,2 m jak rzut architektoniczny; widok *Plan* jest wtedy obrócony do osi budynku.
-
 Po zmianie modeli w `src/metro_agh/schemas/` (najpierw uzgodnić w zespole):
 
 ```bash
 uv run python -m metro_agh.schemas.export   # odświeża schemas/*.schema.json
 ```
 
-Eksperymenty walidacyjne (config eksperymentu nadpisuje wybrane klucze z `config.yaml`):
+Eksperymenty walidacyjne. Plik eksperymentu nadpisuje wybrane klucze z `config.yaml`:
 
 ```bash
 uv run scripts/run_experiments.py --config experiments/configs/k_sweep.yaml
@@ -351,12 +325,9 @@ uv run ruff format .                     # formatowanie
 uv run pre-commit run --all-files        # wszystkie hooki naraz
 ```
 
----
-
 ## Formaty danych
 
-Ustalone formaty plików to kontrakt między etapami. Zmiany tylko po uzgodnieniu w zespole.
-Pełny opis (po angielsku): **[docs/data_contracts.md](docs/data_contracts.md)**. Kod kontraktów: `src/metro_agh/schemas/`.
+Formaty plików to kontrakt między etapami i zmienia się je tylko po uzgodnieniu w zespole. Pełny opis po angielsku jest w [docs/data_contracts.md](docs/data_contracts.md), a kod kontraktów w `src/metro_agh/schemas/`.
 
 | Plik | Co zawiera | Kto pisze |
 |---|---|---|
@@ -367,20 +338,18 @@ Pełny opis (po angielsku): **[docs/data_contracts.md](docs/data_contracts.md)**
 | `demand/legs.parquet`, `od.parquet` | każde przejście studenta / zagregowany popyt | osoba 1 |
 | `network/nodes.parquet`, `edges.parquet` | graf pieszy: OSM + wnętrza + szyby metra | osoba 2 |
 | `instance/instance.npz` | macierze czasów + popyt, jedyne wejście ACO | osoba 2 |
-| `results/<run_id>/run.json`, `convergence.csv`, `trace.npz` | przebieg ACO, mrówki i feromon | osoba 3 |
+| `results/<run_id>/run.json`, `convergence.csv`, `progress.csv`, `trace.npz` | przebieg ACO, każda nowa najlepsza linia, mrówki i feromon | osoba 3 |
 | `results/best_line.json`, `runs.csv` | najlepsza linia / zestawienie uruchomień | osoby 3, 5 |
 | `simulation/<scenariusz>/legs.parquet`, `metro/schedule.parquet` | wynik symulacji, rozkład pociągów | osoba 4 |
 | `web/public/data/**` | scena, budynki `.glb`, metro, trajektorie (binarne), ślady mrówek, statystyki | osoba 4 |
 
-Konwencje: metry i sekundy (bez minut); `*_s` to czas trwania, `*_wt` to sekundy od poniedziałku 00:00; obliczenia w EPSG:2180; w przeglądarce układ three.js (x = wschód, y = góra, z = −północ).
-
----
+Jednostki to metry i sekundy (bez minut). `*_s` oznacza czas trwania, a `*_wt` sekundy od poniedziałku 00:00. Obliczenia idą w EPSG:2180, a przeglądarka używa układu three.js (x = wschód, y = góra, z = −północ).
 
 ## Model
 
 ### Graf
 
-Graf pieszy kampusu z OSM (`osmnx`, `network_type="walk"`) połączony z grafami wnętrz budynków generowanymi z `data/campus/buildings/*.yaml` (korytarze, drzwi sal, schody, wejścia) i z przejściami z `campus.yaml`. Budynki modelujemy stopniowo: LOD1 (bryła z OSM), LOD2 (piętra, korytarze, schody), LOD3 (sale); na razie wszystkie budynki kampusu są w LOD1, a LOD2/3 tylko w `data/sample/campus`. Kandydat na stację to szyb pod głównym wejściem budynku (`metro_shaft: true`); przejazd pociągiem nie jest krawędzią grafu, tylko jest liczony analitycznie.
+Graf pieszy kampusu z OSM (`osmnx`, `network_type="walk"`) jest połączony z grafami wnętrz budynków, generowanymi z `data/campus/buildings/*.yaml` (korytarze, drzwi sal, schody, wejścia), i z przejściami z `campus.yaml`. Budynki można opisywać na trzech poziomach szczegółu: LOD1 to bryła z OSM, LOD2 dodaje piętra, korytarze i schody, LOD3 sale. Wszystkie budynki kampusu są w LOD1; LOD2 i LOD3 są tylko w `data/sample/campus`. Kandydat na stację to szyb pod głównym wejściem budynku (`metro_shaft: true`). Przejazd pociągiem nie jest krawędzią grafu, jego czas liczy się analitycznie.
 
 ### Czas przejścia z metrem
 
@@ -390,72 +359,83 @@ t = dojście do szybu + zejście szybem + czekanie (headway / 2)
   + wyjście szybem + dojście od szybu do sali
 ```
 
-Student wybiera metro tylko wtedy, gdy jest szybsze niż dojście pieszo (minimum z Dijkstry). Dojścia liczone są od budynku do budynku (LOD1: od głównego wejścia), a w budynkach z wnętrzem LOD3 od sali do sali, razem ze schodami. Parametry są w `config.yaml` (`time_model`, `metro`). Linia może być otwarta (`line`) albo zamknięta (`loop`).
+Student jedzie metrem tylko wtedy, gdy to szybsze niż dojście pieszo (minimum z Dijkstry). Dojścia liczą się od budynku do budynku (w LOD1 od głównego wejścia), a w budynkach z wnętrzem LOD3 od sali do sali, razem ze schodami. Parametry są w `config.yaml` (`time_model`, `metro`). Linia może być otwarta (`line`) albo zamknięta (`loop`).
 
 ### Funkcja celu
 
-Suma czasów wszystkich przejść wszystkich studentów w modelowanym tygodniu. Minimalizujemy.
+Suma czasów wszystkich przejść wszystkich studentów w modelowanym tygodniu, minimalizowana.
 
 ### ACO (MAX-MIN Ant System)
 
-- Węzły: kandydaci na stacje (wejścia do budynków).
-- Mrówka buduje linię z **k** stacji, wybierając kolejną stację z prawdopodobieństwem ∝ τ^α · η^β.
-- Heurystyka η: popyt w pobliżu kandydata / odległość od poprzedniej stacji.
-- Feromon odkłada tylko najlepsza mrówka (iteracji lub globalnie), z ograniczeniem τ ∈ [τ_min, τ_max].
+Węzłami są kandydaci na stacje, czyli wejścia do budynków. Mrówka buduje linię z k stacji i wybiera kolejną z prawdopodobieństwem proporcjonalnym do τ^α · η^β, gdzie heurystyka η to popyt w pobliżu kandydata podzielony przez odległość od poprzedniej stacji. Feromon odkłada tylko najlepsza mrówka (iteracji albo globalnie), a τ jest ograniczone do przedziału [τ_min, τ_max].
 
 ### Pozostałe algorytmy (`optimize.algorithm` w `config.yaml`)
 
-- **ACS** (Ant Colony System): z prawdopodobieństwem `q0` mrówka bierze najlepszą następną stację; każdy krok mrówki zbliża feromon na tej parze do τ0 (lokalne parowanie `xi`), więc mrówki jednej iteracji się rozchodzą; feromon odkłada tylko najlepsza dotąd linia.
-- **Losowe** (`random`): tyle losowych linii, ile zbudowałyby mrówki (`n_ants × n_iterations`).
-- **Zachłanne** (`greedy`): najlepsza para stacji, potem k − 2 razy stacja i miejsce w linii, które najbardziej obniżają funkcję celu.
-- **Local search** (`optimize.local_search`, domyślnie włączone): najlepsza linia iteracji jest dopracowywana (wymiana stacji na inną, zamiana dwóch, przestawienie jednej), aż nic nie pomaga; w MMAS / ACS jak u Stützlego i Hoosa, w losowym to multi-start local search, w zachłannym poprawka końcowej linii. Bez niej mrówki też biją losowe linie (k = 5: 11,38 % vs 9,71 %, przy każdym seedzie), ale optimum znajdują niezawodnie dopiero z nią.
-- **Budżet** (`optimize.max_evaluations`): ta sama liczba różnych linii dla każdego algorytmu losowego; iteracje są wtedy tylko górną granicą.
-- **Brute force**: każda linia raz, optimum dokładne; tylko małe instancje (`optimize.brute_force_max_lines`; kampus przy k = 5 ma ok. 2·10⁸ linii).
-
----
+- ACS (Ant Colony System): z prawdopodobieństwem `q0` mrówka bierze najlepszą następną stację. Każdy krok mrówki zbliża feromon na danej parze do τ0 (lokalne parowanie `xi`), więc mrówki jednej iteracji rozchodzą się po różnych liniach. Feromon odkłada tylko najlepsza dotąd linia.
+- Losowe (`random`): tyle losowych linii, ile zbudowałyby mrówki (`n_ants × n_iterations`).
+- Zachłanne (`greedy`): najpierw najlepsza para stacji, potem k − 2 razy stacja i miejsce w linii, które najbardziej obniżają funkcję celu.
+- Local search (`optimize.local_search`, domyślnie włączone): najlepsza linia iteracji jest poprawiana (wymiana stacji na inną, zamiana dwóch, przestawienie jednej), dopóki któryś ruch pomaga. W MMAS i ACS działa to jak u Stützlego i Hoosa, w losowym daje multi-start local search, a w zachłannym poprawia końcową linię. Mrówki bez local search też wygrywają z losowymi liniami (k = 5: 11,42 % wobec 9,68 %, przy każdym seedzie), ale optimum znajdują niezawodnie dopiero z nim.
+- Budżet (`optimize.max_evaluations`): każdy algorytm stochastyczny ocenia tę samą liczbę różnych linii, a liczba iteracji jest wtedy tylko górną granicą.
+- Brute force: każda linia raz, optimum dokładne. Działa tylko na małych instancjach (`optimize.brute_force_max_lines`), bo kampus przy k = 5 ma ok. 2·10⁸ linii.
 
 ## Walidacja
 
 | # | Test | Cel | Gdzie |
 |---|---|---|---|
 | 1 | ACO vs brute force (podinstancje: 12 kandydatów, k = 4) | czy ACO znajduje optimum, luka % | `validate_optimum.py` → `gap_to_optimum.png` |
-| 2 | ACO vs losowe vs zachłanne, 30 seedów, ten sam budżet ewaluacji, z i bez local search; też k = 10 | przewaga metody; wykres punktowy, test Wilcoxona | `compare_algorithms(_hard).yaml` |
+| 2 | ACO vs losowe vs zachłanne, 30 seedów, ten sam budżet ewaluacji, z local search i bez; też k = 10 | przewaga metody; wykres punktowy, test Wilcoxona | `compare_algorithms(_hard).yaml` |
 | 3 | Krzywe zbieżności MMAS vs ACS (vs losowe) | zachowanie algorytmu | `compare_algorithms_convergence.png` |
 | 4 | Analiza wrażliwości: liczba mrówek, iteracji, α, β, ρ; liczba stacji k | stabilność wyniku | `aco_ablation.yaml`, `k_sweep.yaml` |
-| 5 | Pomiary terenowe ~10 tras vs czasy z grafu | wiarygodność modelu świata (MAE) | **pominięte**; narzędzie gotowe: `validate_field.py` |
+| 5 | Pomiary terenowe ~10 tras vs czasy z grafu | wiarygodność modelu świata (MAE) | pominięte; narzędzie gotowe: `validate_field.py` |
 | 6 | Granice: bez metra (baseline) i teleportacja (dolne ograniczenie) | sanity check | `validate_optimum.py` → `bounds.csv`, `best_line.json` |
 
-Pomiarów terenowych nie wykonaliśmy (czasy przejść z grafu są niezweryfikowane, patrz ograniczenia w sprawozdaniu). Gdyby powstały, trafiają do `data/validation/field_measurements.csv`:
+Pomiarów terenowych nie wykonaliśmy, więc czasy przejść z grafu są niezweryfikowane (ograniczenia opisuje sprawozdanie). Gdyby powstały, trafiają do `data/validation/field_measurements.csv` w formacie `route_id, from_key, to_key, measured_s, date, who, notes`, gdzie `from_key` to budynek (`D-17`) albo sala (`D-17/1.38`).
 
-`route_id, from_key, to_key, measured_s, date, who, notes` (`from_key` to budynek `D-17` albo sala `D-17/1.38`)
+`report_metrics.py` zapisuje do `simulation_metrics.csv` metryki tygodnia:
 
-**Metryki raportowane** (`report_metrics.py` → `simulation_metrics.csv`): zaoszczędzone studento-minuty / tydzień, liczba spóźnionych przejść (% przejść między zajęciami dłuższych niż przerwa to ten sam odsetek: takie przejście zaczyna się z końcem zajęć) i spóźnionych zajęć (zajęcia = dzień, miejsce, godzina rozpoczęcia; miejsce to budynek, a sala tylko w budynkach z wnętrzem LOD3, dziś żadnym; spóźnione, gdy choć jeden student dociera po starcie).
-
----
+- zaoszczędzone studento-minuty;
+- liczbę spóźnionych przejść, czyli przejść między zajęciami dłuższych niż przerwa (takie przejście zaczyna się z końcem zajęć, więc oba odsetki są równe);
+- liczbę spóźnionych zajęć. Zajęcia to dzień, miejsce i godzina rozpoczęcia, a miejscem jest budynek (sala tylko w budynkach z wnętrzem LOD3, których na kampusie na razie nie ma). Zajęcia są spóźnione, gdy choć jeden student dociera po ich starcie.
 
 ## Wizualizacja
 
-Aplikacja w `web/`: **React + three.js** (React Three Fiber), TypeScript, Vite; `three-mesh-bvh` do szybkiego raycastingu (wybór sal, kolizje kamery we wnętrzach). Odtwarza gotowe dane z `web/public/data/`; wszystkie obliczenia są w Pythonie.
+Aplikacja w `web/` jest napisana w React + three.js (React Three Fiber), TypeScript i Vite, z `three-mesh-bvh` do szybkiego raycastingu (wybór sal, kolizje kamery we wnętrzach). Odtwarza gotowe dane z `web/public/data/`, a wszystkie obliczenia robi Python.
 
-- zakładki: *Campus* (przegląd OSM i budynków), *Building* (jeden budynek, modelowanie), *Network* (graf pieszy), *Metro*, *Simulation*,
-- menu *Replays*: wybór, co odtworzyć — każdy przebieg ACO i każda symulacja eksportowane do `web/public/data/replays/<id>/`,
-- kampus 3D: budynki z `.glb` (czysty styl architektoniczny), wejście do środka i poruszanie się po piętrach,
-- metro: szyby pod wejściami, perony, tunele, kursujące pociągi wg rozkładu,
-- ok. 20 500 studentów (z zajęciami w tygodniu) odtwarzanych z danych binarnych, z suwakiem dnia i godziny; kolor: idzie / czeka na pociąg / jedzie,
-- przełącznik *bez metra / z metrem / obok siebie* (dwie połówki widoku, jedna kamera), zakładka *Stats*: zaoszczędzone godziny, wykres na każdą godzinę, użycie stacji, największe oszczędności między punktami,
-- animacja mrówek (kandydaci jako cylindry, trasy mrówek, feromon) z `trace.npz`.
+- Zakładki: Campus (przegląd OSM i budynków), Building (jeden budynek, modelowanie), Network (graf pieszy), Metro, Simulation.
+- Menu Replays wybiera, co odtworzyć. Każdy przebieg ACO i każda symulacja są eksportowane do `web/public/data/replays/<id>/`.
+- Kampus 3D: budynki z plików `.glb`, wejście do środka i chodzenie po piętrach.
+- Metro: szyby pod wejściami, perony, tunele i pociągi kursujące według rozkładu.
+- Ok. 20 500 studentów odtwarzanych z danych binarnych, z suwakiem dnia i godziny. Kolor mówi, czy student idzie, czeka na pociąg, czy jedzie.
+- Przełącznik bez metra / z metrem / obok siebie (dwie połówki widoku, jedna kamera). Zakładka Stats pokazuje zaoszczędzone godziny, wykres dla każdej godziny, użycie stacji i pary miejsc z największą oszczędnością.
+- Animacja mrówek z `trace.npz`: kandydaci jako cylindry, trasy mrówek i feromon.
 
----
+### Sterowanie
+
+- `/` szukaj (także sal, np. `D-17/1.38`), `F` pokaż zaznaczenie, `Esc` odznacz.
+- `1` / `2` / `3` kamera 3D / plan / spacer. W spacerze: WASD, Shift bieg, kółko prędkość, Spacja i Ctrl (lub C) lot w górę i w dół, także do metra, G powrót do chodzenia, Esc wyjście.
+- W 3D lewy przycisk obraca wokół punktu pod kursorem, prawy lub środkowy przesuwa, trzymając ten punkt, a kółko przybliża do kursora. Kamera może zejść pod ziemię; `X` robi grunt przezroczystym (widać metro i czekających na peronach).
+- Odtwarzacz: spacja start / pauza, `←` / `→` 15 min (z Shift godzina), `Shift+PageUp` / `Shift+PageDown` poprzedni / następny blok zajęć, `Home` / `End` początek / koniec dnia. Klik na studenta pokazuje jego dzień w zakładce Student.
+- `PageUp` / `PageDown` zmienia piętro wybranego budynku.
+- `M` pomiar. `R` trasa: zakładka Route pokazuje najszybszą drogę między salą, budynkiem, przystankiem lub dowolnym punktem grafu, z podziałem na odcinki na zewnątrz, w środku i na schodach.
+- `\` ukrywa panele, `P` włącza tryb prezentacji (tylko widok i odtwarzacz), `S` zapisuje zrzut ekranu (PNG z etykietami), `?` pokazuje listę skrótów, `` ` `` licznik klatek (fps, wywołania rysowania).
+- Alt+klik kopiuje lokalne współrzędne `[x, y]` budynku, Alt+Shift+klik zbiera łamaną, a `Enter` kopiuje ją w formacie YAML.
+
+Widok (zakładka, zaznaczenie, piętro, kamera, replay) jest zapisany w adresie URL, więc przeładowanie strony go nie gubi. `#stage=1` pokazuje wizualizację w wersji z etapu 1, bez wykresów na żywo, zakładki Stats i replayów z etapu 2 (`web/src/lib/stage.ts`).
+
+Żeby wejść do budynku, zaznacz go i kliknij Enter w inspektorze (albo `PageUp`). Zakładka Building wyszarza resztę kampusu i przecina wybrane piętro na wysokości 1,2 m jak rzut architektoniczny. Widok Plan jest wtedy obrócony do osi budynku.
+
+## Strona projektu (GitHub Pages)
+
+**https://kpustelnik.github.io/natural_ai/** to sama wizualizacja 3D z prawdziwymi danymi. Slajdy prezentacji nie są publikowane; gotowe pliki HTML leżą w `docs/prezentacje/`.
+
+Stronę buduje `.github/workflows/pages.yml` przy każdym pushu na `main`, z zacommitowanych danych: eksport `06_export_web.py`, build viewera i `scripts/build_site.py`. Jednorazowo trzeba ustawić Settings → Pages → Source: GitHub Actions. Lokalny podgląd: komendy z nagłówka `scripts/build_site.py`, potem `python -m http.server -d _site`.
 
 ## Zasady pracy w repo
 
-- Na `main` tylko przez Pull Request; CI (ruff + pytest + build `web/`) musi przejść.
-- Gałęzie: `feat/<co>`, `fix/<co>`, np. `feat/aco-mmas`.
-- Parametry tylko w `config.yaml`, nigdy zahardkodowane w kodzie.
-- Notebooki są czyszczone z outputów przez `nbstripout`; wykresy do sprawozdania zapisujemy do `docs/figures/`.
-- Danych z `data/raw` nie commitujemy (cache USOS ~750 MB); wyniki etapów `data/processed/` (poza `fake/`) i przebiegi `experiments/results/` są w repo, żeby nie trzeba było pobierać USOS ani liczyć pipeline'u od nowa; wszystko musi dać się odtworzyć skryptami.
-
----
+- Na `main` trafia się tylko przez Pull Request, a CI (ruff, pytest, build `web/`) musi przejść.
+- Gałęzie nazywamy `feat/<co>` albo `fix/<co>`, np. `feat/aco-mmas`.
+- Parametry są tylko w `config.yaml`, nigdy w kodzie.
+- Danych z `data/raw` nie commitujemy (sam cache USOS ma ~750 MB). Wyniki etapów `data/processed/` (poza `fake/` i `showcase/`) i przebiegi `experiments/results/` są w repo, ale wszystko musi dać się odtworzyć skryptami.
 
 ## Podział pracy
 
@@ -465,26 +445,11 @@ Aplikacja w `web/`: **React + three.js** (React Three Fiber), TypeScript, Vite; 
 | 2 | Kampus z OSM, graf, model czasu | `campus`, `network` |
 | 3 | ACO i baseline'y | `aco`, `baselines`, `tests` |
 | 4 | Wizualizacja, eksport | `web`, `export`, `simulation` |
-| 5 | Eksperymenty, pomiary, literatura, sprawozdanie | `experiments`, `notebooks`, `docs` |
+| 5 | Eksperymenty, pomiary, literatura, sprawozdanie | `experiments`, `docs` |
 
----
-
-## Strona projektu (GitHub Pages)
-
-**https://kpustelnik.github.io/natural_ai/**: strona główna, [etap 1](https://kpustelnik.github.io/natural_ai/etap-1/) (demo: slajdy i scenariusz w wizualizacji), [etap 2](https://kpustelnik.github.io/natural_ai/etap-2/) (wyniki: slajdy, wykresy, dokumentacja), [wizualizacja 3D](https://kpustelnik.github.io/natural_ai/viewer/) z prawdziwymi danymi.
-
-Budowana przez `.github/workflows/pages.yml` przy każdym pushu na `main` z zacommitowanych danych (eksport `06_export_web.py`, build viewera, `scripts/build_slides.py`, `scripts/build_site.py`). Jednorazowo: Settings → Pages → Source: **GitHub Actions**. Podgląd lokalnie: komendy w nagłówku `scripts/build_site.py`, potem `python -m http.server -d _site`.
-
----
-
-## Roadmapa
-
-Co jest zrobione i co zostało: [docs/roadmap.md](docs/roadmap.md). Jak działa optymalizacja,
-wyniki i związek z literaturą (materiał do prezentacji): [docs/aco.md](docs/aco.md).
-
----
+Co jest zrobione i co zostało: [docs/roadmap.md](docs/roadmap.md).
 
 ## Dane i licencje
 
 - Mapa i budynki: © współtwórcy OpenStreetMap, licencja ODbL.
-- Plany zajęć pochodzą z USOS AGH i są używane wyłącznie w celach dydaktycznych; w repozytorium nie przechowujemy danych osobowych, tylko zagregowany popyt na poziomie grup.
+- Plany zajęć pochodzą z USOS AGH i są używane wyłącznie w celach dydaktycznych. Repozytorium nie przechowuje danych osobowych, tylko zagregowany popyt na poziomie grup.

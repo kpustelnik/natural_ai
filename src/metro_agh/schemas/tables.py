@@ -886,6 +886,18 @@ CONVERGENCE = Table(
     ),
 )
 
+PROGRESS = Table(
+    name="progress",
+    path="experiments/results/{run_id}/progress.csv",
+    description="One row per new best line: the best-so-far curve at evaluation resolution "
+    "(also inside a local-search descent, which convergence.csv sees only at its end).",
+    primary_key=("evaluations",),
+    columns=(
+        Column("evaluations", "int", "objective evaluations when this line was found", min=1),
+        Column("best_s", "float", "its objective, lower than every line before", min=0),
+    ),
+)
+
 RUNS = Table(
     name="runs",
     path="experiments/results/runs.csv",
@@ -962,6 +974,7 @@ ALL_TABLES: tuple[Table, ...] = (
     SIM_LEGS,
     METRO_SCHEDULE,
     CONVERGENCE,
+    PROGRESS,
     RUNS,
     FIELD_MEASUREMENTS,
 )

@@ -1,15 +1,15 @@
 {
   "provenance": {
     "schema_version": 1,
-    "generated_at": "2026-11-01T00:44:49+01:00",
+    "generated_at": "2026-12-01T20:31:18+01:00",
     "generator": "run_experiments.py",
-    "config_hash": "c3f95e83ec3be6fd",
-    "git_commit": "c509797"
+    "config_hash": "5b29443539c7e99c",
+    "git_commit": "c50c352"
   },
   "run_id": "compare_algorithms-mmas-ls-mmas-k5-s42",
   "experiment": "compare_algorithms",
   "algorithm": "mmas",
-  "instance": "C:/Users/kampu/Desktop/natural_ai/data/processed/instance/instance.npz",
+  "instance": "D:/mateusz/studia/7_semestr/natural_ai/data/processed/instance/instance.npz",
   "instance_hash": "8c0ccb8b16174a29",
   "seed": 42,
   "params": {
@@ -20,6 +20,7 @@
     "rho": 0.1,
     "tau_min_ratio": 0.01,
     "local_search": true,
+    "heuristic": "demand_distance",
     "k": 5,
     "topology": "line",
     "n_candidates": 55,
@@ -31,14 +32,14 @@
   },
   "eval_budget": 5000,
   "evaluations": 5000,
-  "wall_time_s": 2.12,
+  "wall_time_s": 3.51,
   "best": {
     "provenance": {
       "schema_version": 1,
-      "generated_at": "2026-11-01T00:44:49+01:00",
+      "generated_at": "2026-12-01T20:31:18+01:00",
       "generator": "run_experiments.py",
-      "config_hash": "c3f95e83ec3be6fd",
-      "git_commit": "c509797"
+      "config_hash": "5b29443539c7e99c",
+      "git_commit": "c50c352"
     },
     "run_id": "compare_algorithms-mmas-ls-mmas-k5-s42",
     "topology": "line",

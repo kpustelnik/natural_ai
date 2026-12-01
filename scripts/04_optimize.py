@@ -21,13 +21,14 @@ from pathlib import Path
 
 import numpy as np
 
+from metro_agh.aco.common import progress_frame
 from metro_agh.aco.objective import teleport_bound
 from metro_agh.config import load_config, path, provenance
 from metro_agh.network.instance import load_or_build, with_config
 from metro_agh.optimize import run_algorithm
 from metro_agh.schemas.instance import Instance
 from metro_agh.schemas.results import BestLine, RunMeta
-from metro_agh.schemas.tables import CONVERGENCE
+from metro_agh.schemas.tables import CONVERGENCE, PROGRESS
 
 log = logging.getLogger("04_optimize")
 GENERATOR = "04_optimize.py"
@@ -104,6 +105,7 @@ def main() -> None:
     )
     (run_dir / "run.json").write_text(meta.model_dump_json(indent=2), encoding="utf-8")
     CONVERGENCE.write(result.convergence, run_dir / "convergence.csv")
+    PROGRESS.write(progress_frame(result.objective), run_dir / "progress.csv")
     if result.trace is not None:
         result.trace.save(run_dir / "trace.npz")
     (results_dir / "best_line.json").write_text(best.model_dump_json(indent=2), encoding="utf-8")

@@ -11,7 +11,7 @@ import pandas as pd
 
 from ..schemas.instance import Instance
 from ..schemas.results import AcoTrace
-from ..schemas.tables import CONVERGENCE
+from ..schemas.tables import CONVERGENCE, PROGRESS
 from .objective import Objective
 
 
@@ -35,6 +35,11 @@ def convergence_frame(rows: list[tuple]) -> pd.DataFrame:
     entropy]); the pheromone columns stay null for the baselines."""
     rows = [tuple(r) + (math.nan,) * (8 - len(r)) for r in rows]
     return pd.DataFrame(rows, columns=CONVERGENCE.column_names)
+
+
+def progress_frame(f: Objective) -> pd.DataFrame:
+    """``Objective.progress`` as ``tables.PROGRESS`` (progress.csv)."""
+    return pd.DataFrame(f.progress, columns=PROGRESS.column_names)
 
 
 def max_evaluations(cfg: dict) -> int | None:

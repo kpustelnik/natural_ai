@@ -57,7 +57,7 @@ the code disagree, the code wins and this document has a bug.
                                               │
                        04_optimize            ▼
                                        experiments/results/<run_id>/{run.json,
-                                         convergence.csv, trace.npz}
+                                         convergence.csv, progress.csv, trace.npz}
                                        experiments/results/best_line.json, runs.csv
                                               │
                        05_simulate            ▼
@@ -741,6 +741,12 @@ brute force: per 1 % of the lines):
 
 The pheromone columns are null for the baselines; `evaluations` is cumulative, so curves of
 different algorithms are compared at equal budget.
+
+**`progress.csv`**: `tables.PROGRESS`, one row per new best line, `evaluations, best_s`: the
+best-so-far curve at the resolution of single evaluations. `convergence.csv` sees a
+local-search descent only at the end of its iteration (with local search the first row comes
+after ~1500 evaluations at k = 5); `plot_experiments.py` draws convergence from this file and
+`runs.csv` takes `evaluations_to_best` from its last row.
 
 **`trace.npz`**: `schemas.results.AcoTrace`, MMAS and ACS only. Sampled every `aco.trace.every`
 iterations, at most `aco.trace.max_ants` ants. The same file feeds the analysis notebooks

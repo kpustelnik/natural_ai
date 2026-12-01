@@ -4,11 +4,12 @@ import numpy as np
 import pytest
 
 from metro_agh.aco import Objective, run_mmas
+from metro_agh.aco.common import progress_frame
 from metro_agh.aco.objective import canonical
 from metro_agh.baselines.brute_force import all_lines, count_lines
 from metro_agh.optimize import ALGORITHMS, run_algorithm
 from metro_agh.schemas.instance import Instance, InstanceMeta
-from metro_agh.schemas.tables import CONVERGENCE
+from metro_agh.schemas.tables import CONVERGENCE, PROGRESS
 
 
 def _toy_instance() -> Instance:
@@ -121,6 +122,10 @@ def test_every_algorithm_on_the_toy_instance():
         assert r.best_cost >= exact.best_cost - 1e-6
         CONVERGENCE.validate(r.convergence)
         assert r.convergence.best_s.iloc[-1] == r.best_cost
+        p = progress_frame(r.objective)  # every new best, from the first evaluation on
+        PROGRESS.validate(p)
+        assert p.evaluations.iloc[0] == 1 and p.best_s.iloc[-1] == r.best_cost
+        assert p.evaluations.is_monotonic_increasing and p.best_s.is_monotonic_decreasing
         assert (r.trace is not None) == (name in ("mmas", "acs"))
         if r.trace is not None:
             r.trace.validate()

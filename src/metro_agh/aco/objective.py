@@ -35,6 +35,9 @@ class Objective:
         self.cache: dict[tuple[int, ...], float] = {}
         self.evaluations = 0
         self.budget = budget  # distinct lines an algorithm may evaluate (None: no limit)
+        # (evaluations, cost) each time a line beats every one before it: the best-so-far
+        # curve at every evaluation, also inside a local-search descent (progress.csv)
+        self.progress: list[tuple[int, float]] = []
         self.baseline = float((inst.od_weight * inst.od_walk_s).sum())
         self.penalty_per_m = float(tunnel_penalty_per_km) * self.baseline / 1000.0
         # walk times of every candidate to / from every OD pair, gathered once: (N, M)
@@ -66,7 +69,12 @@ class Objective:
         cost = self.travel(line)
         if self.penalty_per_m:
             cost += self.penalty_per_m * self.tunnel_m(line)
+        self._record(self.evaluations, cost)
         return cost
+
+    def _record(self, evaluations: int, cost: float) -> None:
+        if not self.progress or cost < self.progress[-1][1]:
+            self.progress.append((evaluations, float(cost)))
 
     def travel(self, line: list[int]) -> float:
         """Weighted total travel time with this line (no tunnel penalty); cached."""
@@ -106,6 +114,10 @@ class Objective:
             if self.i.meta.topology == "loop" and lines.shape[1] > 2:
                 km += tun[lines[:, -1], lines[:, 0]]
             out = out + self.penalty_per_m * km
+        if len(out):  # each new best of the batch, in order
+            run = np.minimum.accumulate(out)
+            for j in np.flatnonzero(np.r_[True, run[1:] < run[:-1]]):
+                self._record(self.evaluations + int(j) + 1, float(out[j]))
         self.evaluations += len(lines)
         return out
 

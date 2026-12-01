@@ -224,7 +224,7 @@ są w granicy błędu modelu: wybór stacji jest pewny, kolejność mniej.
 
 | k | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
-| oszczędność % | 6,62 | 8,94 | 10,25 | 11,59 | 12,68 | 13,49 | 14,16 | 14,72 | 15,16 |
+| oszczędność % | 6,56 | 8,90 | 10,23 | 11,60 | 12,69 | 13,51 | 14,18 | 14,68 | 15,12 |
 
 Przyrosty maleją (pierwsze stacje obsługują najliczniejsze pary, każdy postój spowalnia
 jadących dalej): powyżej k = 7 każda stacja daje < 0,7 p.p. Rozsądnie: 5–7 stacji.
@@ -248,8 +248,8 @@ Testy dla prób niezależnych (Mann–Whitney, Holm, A₁₂):
 - z LS: MMAS, ACS i losowe dają ten sam wynik (A₁₂ = 0,50); zachłanny + LS zostaje w swoim
   lokalnym optimum (11,34 %).
 
-Trudniej (`compare_algorithms_hard.png`, k = 10, 60 000 linii): MMAS + LS 15,14 %, losowe +
-LS 15,13 %, ACS + LS 15,12 %, zachłanny + LS 14,85 %; różnice między trzema pierwszymi
+Trudniej (`compare_algorithms_hard.png`, k = 10, 60 000 linii): ACS + LS 15,11 %, MMAS + LS
+15,10 %, losowe + LS 15,10 %, zachłanny + LS 14,82 %; różnice między trzema pierwszymi
 nieistotne, każda bije zachłanny.
 
 **Wniosek do powiedzenia wprost**: mrówki uczą się struktury problemu (wyraźnie lepsze od
@@ -266,8 +266,9 @@ feromon się czegoś nauczył).
 ### 9.5 Zbieżność (`compare_algorithms_convergence.png`)
 
 Bez LS ACS rośnie szybciej na początku (reguła q₀), MMAS dogania; obie przeganiają
-zachłanny po ~1 950 (MMAS) i ~2 870 (ACS) liniach. Z LS pierwsze zejście zużywa ~1 300–1 700
-linii i od razu daje ~11,5 %.
+zachłanny po ~1 950 (MMAS) i ~2 870 (ACS) liniach. Z LS pierwsze zejście zużywa ~950–2 650
+linii; krzywa rośnie w jego trakcie (`progress.csv`: każda nowa najlepsza linia) i przekracza
+11 % po ~700–850 liniach, 11,5 % po ~1 430–1 680.
 
 ### 9.6 Parametry (`aco_ablation.png`)
 

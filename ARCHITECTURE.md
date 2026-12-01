@@ -3,9 +3,8 @@
 A map of the code for making a change without reading everything first. Formats live in
 [docs/data_contracts.md](docs/data_contracts.md), the viewer's design and phase notes in
 [docs/viewer_plan.md](docs/viewer_plan.md), commands in [README.md](README.md), the optimiser
-explained for a presentation in [docs/aco.md](docs/aco.md), the full technical documentation
-in English (LaTeX, `pdflatex documentation.tex` twice; figures from `docs/figures/`) in
-[docs/documentation/documentation.tex](docs/documentation/documentation.tex), what is left in
+explained for a presentation in [docs/aco.md](docs/aco.md) (the LaTeX documentation lives
+only locally in `docs/documentation/`, gitignored), what is left in
 [docs/roadmap.md](docs/roadmap.md). This file
 names files and functions, not line numbers, so it stays true as the code moves.
 
@@ -55,7 +54,7 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 | `config.py` | `load_config`, `path(cfg, key)` (repo-absolute paths), `provenance`, `ROOT` |
 | `figures.py` | report figures in one style (dataviz palette): `axes`, `finish`, `save`, `band_line`, `dots`, `lines` |
 | `validation.py` | field measurements vs the walk graph: `compare_field`, `summary` (MAE, bias, MAPE) |
-| `schemas/tables.py` | every table contract (`Table`, `Column`): `GRAPH_NODES/EDGES`, `LEGS`, `SIM_LEGS`, `METRO_SCHEDULE`, `CONVERGENCE`, `OSM_*` …; `Table.read/write/validate` |
+| `schemas/tables.py` | every table contract (`Table`, `Column`): `GRAPH_NODES/EDGES`, `LEGS`, `SIM_LEGS`, `METRO_SCHEDULE`, `CONVERGENCE`, `PROGRESS`, `OSM_*` …; `Table.read/write/validate` |
 | `schemas/common.py` | enums (`NodeKind`, `LegKind`, `Scenario`, `Mode`, …), id patterns |
 | `schemas/building.py`, `campus.py` | YAML models (`Building`, `Campus`); `load_building(s)` in `schemas/__init__.py` |
 | `schemas/instance.py`, `results.py` | ACO instance (`Instance`, `Instance.subset`: fewer candidates), results (`RunMeta`, `BestLine` with `lower_bound_s`, `AcoTrace`) |
@@ -116,8 +115,8 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 
 | file | contents |
 |---|---|
-| `aco/objective.py` | `Objective` (weighted Σ min(walk, metro) over OD pairs; cache keyed by `canonical`: a reversed line / rotated loop is one line; `budget` / `spent`: the evaluation budget; `travel` (no tunnel penalty), compiled inner loop `_batch_loop` (numba) with `travel_numpy` as the reference, `many` (a batch, no cache), `tunnel_m`), `objective_for` (+ `metro.tunnel_penalty_per_km`), `teleport_bound` (lower bound over every line) |
-| `aco/common.py` | `RunResult` (what every algorithm returns: best line, convergence, trace or None, params, `eval_budget`), `convergence_frame`, `check_k`, `max_evaluations` (`optimize.max_evaluations`), `uses_local_search`; for the colonies `heuristic` (`aco.heuristic`: `HEURISTICS`), `pick` (next station, `q0` rule), `entropy`, `TraceSampler` |
+| `aco/objective.py` | `Objective` (weighted Σ min(walk, metro) over OD pairs; cache keyed by `canonical`: a reversed line / rotated loop is one line; `budget` / `spent`: the evaluation budget; `progress`: (evaluations, cost) at each new best; `travel` (no tunnel penalty), compiled inner loop `_batch_loop` (numba) with `travel_numpy` as the reference, `many` (a batch, no cache), `tunnel_m`), `objective_for` (+ `metro.tunnel_penalty_per_km`), `teleport_bound` (lower bound over every line) |
+| `aco/common.py` | `RunResult` (what every algorithm returns: best line, convergence, trace or None, params, `eval_budget`), `convergence_frame`, `progress_frame` (progress.csv), `check_k`, `max_evaluations` (`optimize.max_evaluations`), `uses_local_search`; for the colonies `heuristic` (`aco.heuristic`: `HEURISTICS`), `pick` (next station, `q0` rule), `entropy`, `TraceSampler` |
 | `aco/local_search.py` | `neighbours` (replace / swap / move a station), `improve` (best-improvement descent; MMAS, ACS and random polish the iteration best, greedy its line) |
 | `aco/mmas.py` | `run_mmas`: MAX-MIN Ant System |
 | `aco/acs.py` | `run_acs`: Ant Colony System (`aco.q0`, local update `aco.xi`, global update by the best so far) |
@@ -126,7 +125,7 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 | `baselines/brute_force.py` | `run_brute_force` (exact optimum in batches of `Objective.many`, refuses more than `optimize.brute_force_max_lines`), `count_lines`, `all_lines` |
 | `optimize.py` | `ALGORITHMS`, `run_algorithm` (picks `optimize.algorithm`) |
 | `stats.py` | comparing runs as independent samples: `rank_sum` (Mann–Whitney U), `holm`, `a12` (Vargha–Delaney), `effect` |
-| `experiments.py` | parameter sweeps / ablations: `load_experiment`, `expand_jobs`, `execute_job` (+ `save_run`: `results/<run_id>/` + runs.csv row), `resolve_instance` (load or rebuild `instance.npz` of a processed dir), `check_overrides` (refuses keys that change the instance arrays), `summarise`, `append_runs_csv` |
+| `experiments.py` | parameter sweeps / ablations: `load_experiment`, `expand_jobs`, `execute_job` (+ `save_run`: `results/<run_id>/` (run.json, convergence.csv, progress.csv) + runs.csv row), `resolve_instance` (load or rebuild `instance.npz` of a processed dir), `check_overrides` (refuses keys that change the instance arrays), `summarise`, `append_runs_csv` |
 
 ### ACO level 1: walking with congestion (`walk/`)
 
@@ -166,8 +165,8 @@ GTFS (01_fetch_transit) ─────────┘     population/, demand/,
 | `scripts/01_fetch_transit.py` | GTFS -> `transit/stops.csv`, `rides.csv`, `trips.parquet` (`--print-yaml` for campus.yaml) |
 | `scripts/02_build_campus.py` | OSM layers, report, `--bootstrap`, then `network/*.parquet` |
 | `scripts/03_build_demand.py` | dorms, population, legs, OD, migrations for a calendar week (`--week`, default busiest; `--typical`); rooms when `network/nodes.parquet` exists; `--out DIR`: another population (`--config` override) in its own processed dir, with copies of `network/` and `transit/` (`data/processed/students_x2/`) |
-| `scripts/plot_experiments.py` | `runs.csv` -> `docs/figures/<experiment>.png` + `.csv`, chosen by what the runs vary: saving vs k (`curve`, `plot_k`); algorithms: per-seed savings + Wilcoxon vs the first variant, Mann–Whitney + Holm + A12 (`by_algorithm`, `plot_algorithms`) and `<experiment>_convergence` (`convergence`, `plot_convergence`); else one panel per parameter (`by_parameter`, `plot_parameters`) |
-| `scripts/build_site.py`, `site/`, `.github/workflows/pages.yml` | GitHub Pages: `site/` (hand-written landing page, `etap-1/`, `etap-2/`, `assets/style.css`) + `web/dist` (viewer built with `--base=./`) + `docs/prezentacje/*.html` + `docs/figures/*.png` → `_site/`; the workflow exports the viewer data from committed files and deploys on push to `main` |
+| `scripts/plot_experiments.py` | `runs.csv` -> `docs/figures/<experiment>.png` + `.csv`, chosen by what the runs vary: saving vs k (`curve`, `plot_k`); algorithms: per-seed savings + Wilcoxon vs the first variant, Mann–Whitney + Holm + A12 (`by_algorithm`, `plot_algorithms`) and `<experiment>_convergence` (`convergence`, `plot_convergence`: from each run's `progress.csv`, else `convergence.csv`); else one panel per parameter (`by_parameter`, `plot_parameters`) |
+| `scripts/build_site.py`, `.github/workflows/pages.yml` | GitHub Pages: the 3D viewer alone, `web/dist` (built with `--base=./`) → `_site/` (the root of the site); the workflow exports the viewer data from committed files and deploys on push to `main` |
 | `scripts/build_slides.py` | `docs/prezentacje/<deck>/` (deck.json + slides/*.html, Slides format; `assets.json` → `docs/figures/`) → `docs/prezentacje/<deck>.html`: every slide scaled, speaker notes, keyboard navigation |
 | `scripts/walk_aco.py` | ACO level 1: free flow, all-or-nothing, the colony (5 seeds), MSA, alpha ablation -> `results/walk-aco-s42/` + `docs/figures/walk_aco*.png/.csv`; `--processed --sim --name --label`: another demand -> `results/walk-aco-<name>-s42/`, `walk_aco_<name>*` |
 | `scripts/plot_extra.py` | figures + tables of the extra experiments: `exact_full`, `heuristic`, `topology`, `sensitivity`, `tunnel`, `students_x2` (1× vs 2× students: `_x2_runs`, `_x2_simulations` -> `students_x2.png`, `students_x2_simulation.png`) (`tests`: Mann–Whitney / Holm / A12 against a reference) |

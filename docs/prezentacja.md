@@ -11,7 +11,7 @@ Dwie prezentacje:
 Dzięki temu prowadzący widzi postęp: najpierw działający system i pierwszy wynik, potem dowód,
 że wynik jest dobry. Lista „czego nie pokazujemy” w prezentacji 1 mówi, co zostaje na drugą.
 
-**Online** (GitHub Pages, po merge do `main`): [etap 1](https://kpustelnik.github.io/natural_ai/etap-1/) (slajdy + kroki demo jako linki do wizualizacji) i [etap 2](https://kpustelnik.github.io/natural_ai/etap-2/) (slajdy, wykresy, dokumentacja). Linki są też na okładkach slajdów, na slajdzie demo i na slajdach końcowych.
+**Online** (GitHub Pages, po merge do `main`): tylko [wizualizacja 3D](https://kpustelnik.github.io/natural_ai/). Slajdy otwiera się lokalnie z `docs/prezentacje/*.html`; linki do stron `etap-1/` i `etap-2/` na ich okładkach i slajdach końcowych już nie działają.
 
 **Slajdy** (otwórz w przeglądarce, notatki do mówienia pod każdym slajdem):
 
@@ -134,7 +134,7 @@ dokładne), ile stacji ma sens, czy wynik zależy od założeń, jak to się ma 
 - `compare_algorithms.png`: bez LS MMAS 11,42 %, ACS 11,36 %, zachłanny 11,25 %, losowe 9,68 %;
   z LS wszystkie 11,60 %.
 - MMAS > losowe (A₁₂ = 1,00); MMAS vs ACS: różnica nieistotna (p = 0,08).
-- k = 10 (`compare_algorithms_hard.png`): MMAS + LS 15,14 %, zachłanny + LS 14,85 %.
+- k = 10 (`compare_algorithms_hard.png`): MMAS + LS 15,10 %, zachłanny + LS 14,82 %.
 
 Notatki: wniosek wprost: mrówki uczą się struktury problemu, ale o jakości decyduje lokalne
 przeszukiwanie; tak samo jak w Stützle i Hoos (2000).
@@ -155,7 +155,7 @@ przeszukiwanie; tak samo jak w Stützle i Hoos (2000).
 <details>
 <summary>6. Ile stacji (1,5 min)</summary>
 
-- `k_sweep.png`: 2 → 6,6 %, 5 → 11,6 %, 7 → 13,5 %, 10 → 15,2 %.
+- `k_sweep.png`: 2 → 6,6 %, 5 → 11,6 %, 7 → 13,5 %, 10 → 15,1 %.
 - Malejące przyrosty: powyżej 7 stacji każda daje < 0,7 p.p.; rozsądnie 5–7.
 </details>
 

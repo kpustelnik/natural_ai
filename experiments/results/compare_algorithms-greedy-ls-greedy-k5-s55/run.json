@@ -1,15 +1,15 @@
 {
   "provenance": {
     "schema_version": 1,
-    "generated_at": "2026-11-01T00:47:47+01:00",
+    "generated_at": "2026-12-01T20:35:19+01:00",
     "generator": "run_experiments.py",
-    "config_hash": "2c25960031aef2e8",
-    "git_commit": "c509797"
+    "config_hash": "13125340eae92861",
+    "git_commit": "c50c352"
   },
   "run_id": "compare_algorithms-greedy-ls-greedy-k5-s55",
   "experiment": "compare_algorithms",
   "algorithm": "greedy",
-  "instance": "C:/Users/kampu/Desktop/natural_ai/data/processed/instance/instance.npz",
+  "instance": "D:/mateusz/studia/7_semestr/natural_ai/data/processed/instance/instance.npz",
   "instance_hash": "8c0ccb8b16174a29",
   "seed": 55,
   "params": {
@@ -25,14 +25,14 @@
   },
   "eval_budget": 2802,
   "evaluations": 2802,
-  "wall_time_s": 0.41,
+  "wall_time_s": 1.4,
   "best": {
     "provenance": {
       "schema_version": 1,
-      "generated_at": "2026-11-01T00:47:47+01:00",
+      "generated_at": "2026-12-01T20:35:19+01:00",
       "generator": "run_experiments.py",
-      "config_hash": "2c25960031aef2e8",
-      "git_commit": "c509797"
+      "config_hash": "13125340eae92861",
+      "git_commit": "c50c352"
     },
     "run_id": "compare_algorithms-greedy-ls-greedy-k5-s55",
     "topology": "line",

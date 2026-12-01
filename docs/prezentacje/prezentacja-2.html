@@ -117,7 +117,7 @@ section a { color: inherit; }
 <p style="font-size:32px;line-height:1.4"><b>Z LS</b>: MMAS, ACS i losowe dają tę samą linię, 11,60 %</p>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">k = 5, 5 000 linii, 30 uruchomień; LS = lokalne przeszukiwanie. Przy k = 10 (60 000 linii): MMAS + LS 15,14 %, zachłanny + LS 14,85 %.</p>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7280">k = 5, 5 000 linii, 30 uruchomień; LS = lokalne przeszukiwanie. Przy k = 10 (60 000 linii): MMAS + LS 15,10 %, zachłanny + LS 14,82 %.</p>
 <aside>Bez lokalnego przeszukiwania obie kolonie są wyraźnie lepsze od losowego przeszukiwania przy każdym z 30 uruchomień: mrówki uczą się struktury problemu. MMAS bije też metodę zachłanną we wszystkich 30 przebiegach. Różnica między MMAS a ACS jest nieistotna po korekcie. Z lokalnym przeszukiwaniem wszystkie metody losowe dochodzą do tej samej linii; zachłanny z LS zostaje w swoim lokalnym optimum. Wniosek wprost: o jakości decyduje lokalne przeszukiwanie, a strategia, która dostarcza mu punkty startowe, ma znaczenie drugorzędne. To zgodne ze Stützle i Hoos 2000. Przy 10 stacjach i 60 tysiącach linii wynik jest taki sam: trzy warianty z LS remisują, każdy bije zachłanny.</aside>
 </section>
 </div><span class="num">5 / 21</span><details class="notes"><summary>Notatki</summary>Bez lokalnego przeszukiwania obie kolonie są wyraźnie lepsze od losowego przeszukiwania przy każdym z 30 uruchomień: mrówki uczą się struktury problemu. MMAS bije też metodę zachłanną we wszystkich 30 przebiegach. Różnica między MMAS a ACS jest nieistotna po korekcie. Z lokalnym przeszukiwaniem wszystkie metody losowe dochodzą do tej samej linii; zachłanny z LS zostaje w swoim lokalnym optimum. Wniosek wprost: o jakości decyduje lokalne przeszukiwanie, a strategia, która dostarcza mu punkty startowe, ma znaczenie drugorzędne. To zgodne ze Stützle i Hoos 2000. Przy 10 stacjach i 60 tysiącach linii wynik jest taki sam: trzy warianty z LS remisują, każdy bije zachłanny.</details></div>
@@ -198,14 +198,14 @@ section a { color: inherit; }
 <div class="slide" id="slide-11"><div class="frame"><section id="stacje" data-section="Jaka linia: liczba stacji, tunel, pętla, wrażliwość" data-transition="fade" style="background:#F4F3EE;color:#1C2430;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
 <h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1">3. Ile stacji: rozsądnie 5–7</h2>
 <div style="display:flex;gap:48px;flex:1;align-items:center">
-<img src="../figures/k_sweep.png" alt="Oszczędność w funkcji liczby stacji: 2 stacje 6,6 %, 5 stacji 11,6 %, 7 stacji 13,5 %, 10 stacji 15,2 %" style="width:960px;height:560px;object-fit:contain;background:#FCFCFB;border:1px solid #D9DCD6;border-radius:16px">
+<img src="../figures/k_sweep.png" alt="Oszczędność w funkcji liczby stacji: 2 stacje 6,6 %, 5 stacji 11,6 %, 7 stacji 13,5 %, 10 stacji 15,1 %" style="width:960px;height:560px;object-fit:contain;background:#FCFCFB;border:1px solid #D9DCD6;border-radius:16px">
 <div style="flex:1;display:flex;flex-direction:column;gap:20px">
 <table style="font-size:32px;color:#1C2430">
 <tr><th style="width:40%;text-align:left">stacje</th><th style="width:60%;text-align:right">oszczędność</th></tr>
 <tr><td>2</td><td style="text-align:right">6,6 %</td></tr>
 <tr><td>5</td><td style="text-align:right">11,6 %</td></tr>
 <tr><td>7</td><td style="text-align:right">13,5 %</td></tr>
-<tr><td>10</td><td style="text-align:right">15,2 %</td></tr>
+<tr><td>10</td><td style="text-align:right">15,1 %</td></tr>
 </table>
 <p style="font-size:32px;line-height:1.4">Powyżej 7 stacji każda kolejna daje mniej niż 0,7 p.p.</p>
 </div>

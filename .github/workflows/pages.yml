@@ -1,7 +1,6 @@
 name: Pages
 
-# The project site: https://kpustelnik.github.io/natural_ai/
-# landing page, the two stage pages with their slides, the 3D viewer with real data, figures.
+# The project site: https://kpustelnik.github.io/natural_ai/ is the 3D viewer with real data.
 # Built from what is committed: data/processed and experiments/results are in the repo.
 # One-time setup: Settings → Pages → Source: GitHub Actions.
 
@@ -51,10 +50,8 @@ jobs:
           npm ci
           npm run build -- --base=./
 
-      - name: Build the slides and the site
-        run: |
-          uv run scripts/build_slides.py
-          uv run scripts/build_site.py
+      - name: Build the site
+        run: uv run scripts/build_site.py
 
       - uses: actions/configure-pages@v5
 

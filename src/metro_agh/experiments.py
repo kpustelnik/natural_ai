@@ -22,13 +22,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from .aco.common import RunResult
+from .aco.common import RunResult, progress_frame
 from .aco.objective import teleport_bound
 from .config import merge_config, path, provenance
 from .optimize import run_algorithm
 from .schemas.instance import Instance
 from .schemas.results import BestLine, RunMeta
-from .schemas.tables import CONVERGENCE, RUNS
+from .schemas.tables import CONVERGENCE, PROGRESS, RUNS
 
 log = logging.getLogger("experiments")
 GENERATOR = "run_experiments.py"
@@ -208,7 +208,11 @@ def expand_jobs(spec: ExperimentSpec, baseline_cfg: dict | None = None) -> list[
     return jobs
 
 
-def evaluations_to_best(convergence: pd.DataFrame) -> int:
+def evaluations_to_best(convergence: pd.DataFrame, progress: pd.DataFrame | None = None) -> int:
+    """When the final best line was found: exact from ``progress`` (one row per new best),
+    else the end of the first iteration whose best is the final one."""
+    if progress is not None and not progress.empty:
+        return int(progress["evaluations"].iloc[-1])
     if convergence.empty:
         return 0
     best = float(convergence["best_s"].iloc[-1])
@@ -303,6 +307,8 @@ def save_run(
     )
     (run_dir / "run.json").write_text(meta.model_dump_json(indent=2), encoding="utf-8")
     CONVERGENCE.write(result.convergence, run_dir / "convergence.csv")
+    progress = progress_frame(result.objective)
+    PROGRESS.write(progress, run_dir / "progress.csv")
     if save_trace and result.trace is not None:
         result.trace.save(run_dir / "trace.npz")
     if update_best_line:
@@ -321,7 +327,7 @@ def save_run(
             "seed": job.seed,
             "eval_budget": meta.eval_budget,
             "evaluations": meta.evaluations,
-            "evaluations_to_best": evaluations_to_best(result.convergence),
+            "evaluations_to_best": evaluations_to_best(result.convergence, progress),
             "best_s": float(best.objective_s),
             "baseline_s": float(best.baseline_s),
             "optimum_s": float(best.objective_s) if algorithm == "brute_force" else math.nan,

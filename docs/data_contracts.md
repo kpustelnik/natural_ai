@@ -863,7 +863,7 @@ React + three.js (React Three Fiber) with TypeScript and Vite, in `web/`. The vi
 plays back the files below, which are all written by `06_export_web.py` into
 `web/public/data/` (gitignored). **All positions are already in the web frame** (x = east,
 y = up, z = −north, metres from `campus.web_origin`), so the viewer never converts
-coordinates. Implementation plan: [viewer_plan.md](viewer_plan.md).
+coordinates.
 
 TypeScript types are generated from `schemas/web/*.schema.json`:
 

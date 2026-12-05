@@ -3,7 +3,7 @@
 # are, so the extra half arrive at the stops). MMAS + local search, 10 seeds. k = 5 and 7:
 # 5,000 distinct lines, the runs of the line in topology.yaml, which are the 1× reference;
 # k = 10: 60,000 (one descent takes ~6,000, as in compare_algorithms_hard.yaml), the 1×
-# reference is students_x1.yaml. docs/aco.md, "Twice the students".
+# reference is students_x1.yaml.
 #
 #   uv run scripts/03_build_demand.py --config experiments/configs/students_x2_demand.yaml \
 #       --out data/processed/students_x2

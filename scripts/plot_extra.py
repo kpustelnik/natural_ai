@@ -1,4 +1,4 @@
-"""Figures and tables of the extra experiments (docs/roadmap.md P1), from runs.csv.
+"""Figures and tables of the extra experiments, from runs.csv.
 
     uv run scripts/plot_extra.py exact_full     # exact optimum of the whole campus, k = 2, 3, 4
     uv run scripts/plot_extra.py heuristic      # η: ours vs distance only vs demand only vs none
@@ -10,7 +10,7 @@
 
 Writes docs/figures/<name>.png and .csv in the style of ``plot_experiments.py``
 (``metro_agh.figures``). Comparisons use ``metro_agh.stats``: Mann–Whitney U against the
-reference, Holm correction, A12 = P(reference saves more). docs/aco.md §9.7.
+reference, Holm correction, A12 = P(reference saves more).
 """
 
 import argparse

@@ -1,6 +1,6 @@
 """Objective for a metro line: weighted sum of min(walk, metro) over OD pairs.
 
-Contract: docs/data_contracts.md, section 7. How it is used: docs/aco.md.
+Contract: docs/data_contracts.md, section 7.
 """
 
 from __future__ import annotations

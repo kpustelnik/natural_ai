@@ -1,7 +1,7 @@
 # Do the chosen stations depend on train assumptions we cannot check? One at a time around
 # config.yaml (dwell 30 s, headway 180 s, 10 m/s): dwell 15 / 60 s, headway 120 / 300 s, speed
 # 8 / 15 m/s. MMAS + local search, k = 5, 10 seeds. The table also gives the Jaccard index of
-# each run's stations with the base line. docs/aco.md, "Sensitivity".
+# each run's stations with the base line.
 #
 #   uv run scripts/run_experiments.py --config experiments/configs/sensitivity.yaml
 #   uv run scripts/plot_extra.py sensitivity

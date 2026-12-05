@@ -31,7 +31,7 @@ node_modules/
 # --- Jupyter ---
 .ipynb_checkpoints/
 
-# --- Edytory, systemy, asystenci ---
+# --- Edytory, systemy ---
 .idea/
 .claude/
 .vscode/*

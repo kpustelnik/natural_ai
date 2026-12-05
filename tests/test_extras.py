@@ -1,5 +1,5 @@
 """Additions on top of the optimiser: compiled objective, batches, tunnel, heuristic variants,
-and the statistics of ``metro_agh.stats`` (docs/roadmap.md P1)."""
+and the statistics of ``metro_agh.stats``."""
 
 import math
 

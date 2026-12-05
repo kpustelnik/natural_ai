@@ -1,7 +1,7 @@
 # Validation test 1 on the whole campus (N = 55), where every line can still be evaluated:
 # k = 2 (1,485 lines), 3 (78,705) and 4 (4.1 million, a few minutes with the compiled
 # objective). Do the colonies find the exact optimum of the real instance, and how far is the
-# greedy line? docs/aco.md, "Exact optimum on the whole campus".
+# greedy line?
 #
 # The optimum itself comes from exact_full_brute.yaml (brute force needs one seed only).
 #

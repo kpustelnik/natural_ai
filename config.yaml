@@ -107,7 +107,7 @@ aco:                         # MMAS i ACS; random bierze n_ants × n_iterations 
   alpha: 1.0                 # waga feromonu
   beta: 1.0                  # waga heurystyki (ablacja: 1 > 3 > 5, heurystyka popytu myli)
   rho: 0.1                   # parowanie
-  heuristic: demand_distance # η: demand_distance | distance | demand | none (docs/aco.md §3)
+  heuristic: demand_distance # η: demand_distance | distance | demand | none
   tau_min_ratio: 0.01        # tylko MMAS: tau_min = tau_max * ratio
   q0: 0.5                    # tylko ACS: szansa wyboru najlepszej następnej stacji (0.9 z
                              # literatury tu powtarza ciągle te same linie)
